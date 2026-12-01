@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dividieren üben</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F8; --grid:rgba(35,87,201,.08); --surface:#FFFFFF; --surface-2:#F2F5FB; --ink:#10204A; --ink-soft:#4F5A78; --line:#C9D2E3;
+  --head:#0F1E46; --accent:#FFC93C; --accent-ink:#2A1E00; --blue:#2357C9; --blue-soft:#DDE7FA;
+  --ok:#1F8A5B; --ok-soft:#DCF2E6; --bad:#BC2F2F; --bad-soft:#FBE3E3; --tip:#FFF3CC; --tip-ink:#5A4500;
+  --o:#B84E06; --o-soft:#FDE7D4; --p:#B01A6C; --p-soft:#FBDEEC; --l:#5A3DB0; --l-soft:#E8E2F8;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif; --f-body:"Atkinson Hyperlegible","Segoe UI",Calibri,system-ui,sans-serif; --r:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0A1230; --grid:rgba(140,170,255,.06); --surface:#121C42; --surface-2:#18245A; --ink:#ECF0FA; --ink-soft:#A6B0D2; --line:#2C3A78;
+  --head:#060C24; --accent:#FFCF4D; --accent-ink:#231800; --blue:#7FAAF5; --blue-soft:#1C2B66;
+  --ok:#4CC48A; --ok-soft:#113A2A; --bad:#F58A8A; --bad-soft:#431C24; --tip:#3A3112; --tip-ink:#FFE08A;
+  --o:#F7A25F; --o-soft:#3B2614; --p:#F58CC4; --p-soft:#431B38; --l:#B89AF0; --l-soft:#2A1E52; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;min-height:100vh;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--head);color:#fff;padding-block:14px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+.top{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#FFD866}
+.brand{font-family:var(--f-display);font-weight:700;font-size:22px;line-height:1.2}
+.brand em{font-style:normal;background:linear-gradient(transparent 58%,rgba(255,201,60,.55) 58%)}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav button{background:transparent;border:0;border-radius:10px 10px 0 0;padding:9px 14px;color:#C6D5F5;font-weight:700;white-space:nowrap}
+nav button[aria-pressed="true"]{background:var(--bg);color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding-block:18px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+main>section{display:grid;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 2px 10px rgba(15,30,70,.07);min-width:0}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.2}
+h1{font-size:26px} h2{font-size:21px} h3{font-size:17px}
+p{margin:0}
+.stack{display:grid;gap:12px}
+.muted{color:var(--ink-soft)}
+.small{font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:700;font-size:17px}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.sec{background:var(--blue-soft);color:var(--blue)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.tipb{background:var(--tip);color:var(--tip-ink)}
+.c-o{--c:var(--o);--cs:var(--o-soft)} .c-p{--c:var(--p);--cs:var(--p-soft)} .c-l{--c:var(--l);--cs:var(--l-soft)}
+.lv{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--c);background:var(--cs);border-radius:999px;padding:3px 11px;font-size:14px}
+.pips{display:inline-flex;gap:2px}.pips i{width:7px;height:7px;border-radius:2px;background:var(--c);opacity:.28}.pips i.f{opacity:1}
+.gridhead,.st{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,92px);gap:8px;align-items:center}
+.gridhead span{justify-self:center}
+.st{padding-block:10px;border-top:1px solid var(--line)}
+.cell{border:2px solid var(--c);background:var(--cs);color:var(--c);border-radius:12px;min-height:58px;padding:6px 4px;font-weight:700;display:grid;place-items:center;line-height:1.15;font-size:14px}
+.cell b{font-family:var(--f-display);font-size:18px}
+.cell.done{background:var(--c);color:var(--surface)}
+.cell.next{box-shadow:0 0 0 3px var(--accent)}
+@media(max-width:600px){.gridhead{display:none}.st{grid-template-columns:repeat(3,minmax(0,1fr))}.st>div:first-child{grid-column:1/-1}}
+@media(min-width:601px){.cell .nm{display:none}}
+@media(max-width:430px){nav button{padding:9px 9px;font-size:15px}}
+.z td.fill{font-weight:700;color:var(--ok)}
+.total{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.total div{height:100%;background:var(--ok)}
+.pr{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.pr div{height:100%;background:var(--c,var(--blue))}
+.qhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+/* Aufgabe */
+.eq{font-family:var(--f-display);font-size:clamp(24px,7.5vw,34px);white-space:nowrap;font-weight:700;text-align:center;padding:10px 0;letter-spacing:.5px}
+.eq .qm{color:var(--c,var(--blue))}
+.ctx{font-size:18px}
+table.z{border-collapse:collapse;margin:4px auto}
+table.z th,table.z td{border:1.5px solid var(--c,var(--blue));padding:7px 12px;text-align:center;min-width:56px}
+table.z th{background:var(--cs,var(--blue-soft));font-size:15px}
+table.z td.op{border:0;color:var(--c);font-weight:700;min-width:44px;font-size:15px;white-space:nowrap}
+.ways{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.way{display:grid;gap:4px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.way:hover{border-color:var(--blue)}
+.way b{font-family:var(--f-display);font-size:16px}
+.way .ex{font-size:14px;color:var(--ink-soft)}
+.way.direct{border-style:dashed}
+.log{display:grid;gap:6px}
+.log .done{display:flex;gap:8px;align-items:baseline;background:var(--ok-soft);border-radius:10px;padding:8px 12px}
+.log .done.helped{background:var(--surface-2)}
+.log .done i{font-style:normal;font-weight:700;color:var(--ok)}
+.log .done.helped i{color:var(--ink-soft)}
+.stepq{font-size:18px}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numin{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:150px;font-size:18px}
+.numin.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.fb{border-radius:12px;padding:10px 14px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.fb.n{background:var(--bad-soft)} .fb.y{background:var(--ok-soft)}
+.tipcard{background:var(--tip);color:var(--tip-ink);border-radius:14px;padding:12px 14px;border:2px dashed rgba(90,69,0,.35)}
+.tipcard b{font-family:var(--f-display)}
+.help{background:var(--blue-soft);border-radius:14px;padding:14px 16px;display:grid;gap:8px}
+.help ol,.help ul{margin:0;padding-left:20px;display:grid;gap:3px}
+.other{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:6px}
+.other li{margin-bottom:2px}
+.big{font-family:var(--f-display);font-size:44px;font-weight:700;line-height:1;color:var(--c,var(--ink))}
+/* Rechenwege und Tippkarten */
+.mcard{display:grid;gap:8px}
+.mcard .good{background:var(--ok-soft);border-radius:10px;padding:6px 10px;font-size:15px}
+.worked{background:var(--surface-2);border-radius:10px;padding:10px 14px}
+.worked ol{margin:0;padding-left:20px}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.flip{min-height:150px;border-radius:16px;border:2px solid var(--line);background:var(--surface);padding:16px;text-align:left;display:grid;align-content:start;gap:8px}
+.flip.back{background:var(--tip);color:var(--tip-ink);border-style:dashed}
+.flip .k{font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700;opacity:.75}
+.flip .t{font-family:var(--f-display);font-size:18px;font-weight:700}
+.f{display:grid;gap:4px;font-weight:700;font-size:15px}
+.f input{font-weight:400;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+textarea{position:absolute;left:-9999px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--head);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head><body>
+<header><div class="wrap">
+  <div class="top">Jahrgang 7 · Rechnen · Grundlage für den Dreisatz</div>
+  <div class="brand">Dividieren <em>üben</em></div>
+  <nav aria-label="Bereiche">
+    <button type="button" data-v="home">Stationen</button>
+    <button type="button" data-v="ways">Rechenwege</button>
+    <button type="button" data-v="cards">Tipp-Karten</button>
+  </nav>
+</div></header>
+<main>
+  <section id="vHome"></section>
+  <section id="vWays" hidden></section>
+  <section id="vCards" hidden></section>
+  <section id="vTask" hidden></section>
+  <section id="vRes" hidden></section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+/* ================= Hilfen ================= */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const r6=x=>Math.round(x*1e6)/1e6;
+const isInt=x=>Math.abs(x-Math.round(x))<1e-9;
+const decs=x=>{x=r6(x);let n=0;while(!isInt(r6(x*10**n))&&n<6)n++;return n;};
+const de=x=>String(r6(x)).replace('.',',');
+const eur=x=>r6(x).toFixed(2).replace('.',',')+' €';
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const same=(a,b)=>Math.abs(a-b)<1e-6;
+const fm=(t,x)=>t.e?eur(x):de(x);
+const zv=(t,x)=>t.e?r6(x).toFixed(2).replace('.',','):de(x);
+const NAMES=['Emir','Lina','Aylin','Jonas','Mia','Noah','Zeynep','Ben','Lea','Yusuf','Amira','Tom'];
+function T(a,b,e){a=r6(a);b=r6(b);return {a,b,e:!!e,r:r6(a/b)};}
+
+/* ================= Stationen ================= */
+const LV={o:'Orange',p:'Pink',l:'Lila'},LVS=['o','p','l'];
+const TOPICS=[
+ {id:'ein',name:'Einmaleins rückwärts',sub:'42 : 7, 144 : 12, 420 : 6 – die Grundlage für alles'},
+ {id:'komma',name:'Teilen mit Komma-Ergebnis',sub:'9 : 6 = 1,5 · 13,8 : 6 = 2,3 – wenn es nicht aufgeht'},
+ {id:'euro',name:'Euro-Beträge teilen',sub:'7,50 € : 3 – Preise für 1 Stück'},
+ {id:'gross',name:'Große Zahlen teilen',sub:'144 : 6, 1440 : 18 – geschickt zerlegen'},
+ {id:'zehn',name:'Durch 10, 100 und 1000',sub:'Das Komma rückt nach links'},
+ {id:'dez',name:'Durch Kommazahlen teilen',sub:'210 : 3,5 – erst das Komma loswerden'},
+ {id:'drei',name:'Teilen im Dreisatz',sub:'Alles zusammen in echten Dreisatz-Aufgaben'}
+];
+/* Aufgaben-Generatoren je Station und Farbe */
+const GEN={
+ ein:{o:()=>{const b=ri(2,10),r=ri(2,10);return T(b*r,b);},
+      p:()=>Math.random()<.65?(()=>{const b=ri(6,12),r=ri(6,15);return T(b*r,b);})():(()=>{const b=pick([15,20,25]),r=ri(2,9);return T(b*r,b);})(),
+      l:()=>Math.random()<.5?(()=>{const b=ri(3,9),r=ri(2,9)*10;return T(b*r,b);})():(()=>{const b=ri(6,12),r=ri(11,25);return T(b*r,b);})()},
+ komma:{/* Ergebnis immer mit Komma, meist eine Stelle: 1,5 · 2,3 · 5,5 · 4,6 */
+      o:()=>{const u=Math.random();
+       if(u<.4){const b=pick([2,4,6,8]),r=ri(1,9)+0.5;return T(b*r,b);}                 /* 9 : 6 = 1,5 */
+       for(;;){const b=pick([2,3,4,5]),r=ri(11,59)/10;if(!isInt(r))return T(r6(r*b),b);}},  /* 6,9 : 3 = 2,3 */
+      p:()=>{const u=Math.random();
+       if(u<.3){for(;;){const b=pick([5,10,20]),r=ri(11,99)/10;if(!isInt(r)&&isInt(r6(r*b)))return T(r6(r*b),b);}}  /* 23 : 5 = 4,6 */
+       for(;;){const b=pick([3,4,6,7,8,9]),r=ri(11,99)/10;if(!isInt(r))return T(r6(r*b),b);}},                      /* 13,8 : 6 = 2,3 */
+      l:()=>{const u=Math.random();
+       if(u<.6){for(;;){const b=pick([6,7,8,9,12,15]),r=ri(11,199)/10;if(!isInt(r))return T(r6(r*b),b);}}           /* 55,2 : 12 = 4,6 */
+       if(u<.8){const b=pick([4,8,12]),r=ri(1,12)+pick([0.25,0.75]);return T(r6(b*r),b);}                           /* 17 : 4 = 4,25 */
+       for(;;){const b=pick([5,15,20,25]),r=ri(11,99)/10;if(!isInt(r)&&isInt(r6(r*b)))return T(r6(r*b),b);}}},       /* 46 : 20 = 2,3 */
+ euro:{o:()=>{let c;do{c=ri(11,49)*10;}while(c%100===0);const b=ri(2,5);return T(b*c/100,b,1);},
+      p:()=>{let c;do{c=ri(21,99)*5;}while(c%100===0);const b=ri(6,9);return T(b*c/100,b,1);},
+      l:()=>{let c;do{c=ri(105,495);}while(c%5===0);const b=pick([6,7,8,9,12,15]);return T(b*c/100,b,1);}},
+ gross:{o:()=>{if(Math.random()<.6){const b=ri(2,9),r=ri(2,9)*10;return T(b*r,b);}const b=pick([2,4,6,8]),r=ri(11,60)+0.5;return T(b*r,b);},          /* 490 : 7 = 70 · 147 : 6 = 24,5 */
+      p:()=>{const u=Math.random();if(u<.4){let r;do{r=ri(11,99);}while(r%10===0);const b=ri(3,9);return T(b*r,b);}
+       if(u<.55){const b=pick([12,15]),r=ri(11,40);return T(b*r,b);}
+       for(;;){const b=pick([4,5,6,8]),r=ri(111,499)/10;if(!isInt(r)&&isInt(r6(r*b)))return T(r6(r*b),b);}},                            /* 174 : 5 = 34,8 */
+      l:()=>{if(Math.random()<.5){const b=pick([12,15,16,18,24,25]),r=ri(20,250);return T(b*r,b);}
+       for(;;){const b=pick([4,5,8,12,15,16,20,25]),r=ri(201,1999)/10;if(!isInt(r)&&isInt(r6(r*b))&&decs(r)===1)return T(r6(r*b),b);}}},  /* 1446 : 12 = 120,5 */
+ zehn:{o:()=>Math.random()<.5?T(ri(2,99)*10,10):T(ri(11,99)*10,100),
+      p:()=>{const b=pick([10,100,1000]);return T(pick([ri(2,99),ri(100,999)]),b);},
+      l:()=>Math.random()<.65?T(ri(11,99)/10,pick([10,100])):T(ri(11,99),1000)},
+ dez:{o:()=>{const u=Math.random(),a=u<.45?ri(2,30):u<.7?ri(2,19)+0.5:ri(11,99)/10;return T(r6(a),0.5);},  /* 3,7 : 0,5 = 7,4 */
+      p:()=>{const b=pick([1.5,2.5,3.5,0.25]);if(Math.random()<.4){for(;;){const B=pick([2.5,0.4,1.2]),a=ri(3,60),r=r6(a/B);if(!isInt(r)&&decs(r)===1)return T(a,B);}}const r=b===0.25?ri(4,40):ri(2,40);return T(r6(r*b),b);},
+      l:()=>{for(;;){const b=pick([0.75,1.2,2.4,0.4,1.25,0.5]),r=Math.random()<.4?ri(21,199)/10:ri(3,50);const a=r6(r*b);if(decs(a)<=2&&a>=1)return T(a,b);}}},
+ drei:{o:()=>dreisatz('o'),p:()=>dreisatz('p'),l:()=>dreisatz('l')}
+};
+/* Dreisatz-Sachaufgaben: der schwierige Schritt ist immer das Teilen */
+const DP=[
+ {h:['Anzahl der Hefte','Preis (in €)'],e:1,q:(a,b,c)=>`${a} Hefte kosten ${eur(b)}. Wie viel kosten ${c} Hefte?`,s:(c,x)=>`${c} Hefte kosten ${eur(x)}.`,per:{o:[1.5,2.5,3.5],p:[1.15,1.35,0.85,1.45],l:[1.95,2.35,3.45]}},
+ {h:['Anzahl der Kugeln','Preis (in €)'],e:1,q:(a,b,c)=>`${a} Kugeln Eis kosten ${eur(b)}. Wie viel kosten ${c} Kugeln Eis?`,s:(c,x)=>`${c} Kugeln Eis kosten ${eur(x)}.`,per:{o:[1.5,2.5],p:[1.1,1.3,1.6,1.4],l:[1.15,1.35,1.85]}},
+ {h:['Gewicht (in kg)','Preis (in €)'],e:1,q:(a,b,c)=>`${a} kg Äpfel kosten ${eur(b)}. Wie viel kosten ${c} kg Äpfel?`,s:(c,x)=>`${c} kg Äpfel kosten ${eur(x)}.`,per:{o:[2.5,3.5,1.5],p:[2.2,2.4,1.8,2.6],l:[2.15,2.45,2.85]}},
+ {h:['Zeit (in min)','Wasser (in l)'],e:0,q:(a,b,c)=>`In ${a} Minuten laufen ${de(b)} Liter Wasser in die Wanne. Wie viel Wasser ist es nach ${c} Minuten?`,s:(c,x)=>`Nach ${c} Minuten sind es ${de(x)} Liter Wasser.`,per:{o:[2.5,3.5,4.5,1.5],p:[2.3,3.6,4.2,1.8,2.7],l:[3.4,4.6,2.9,5.3]}},
+ {h:['Zeit (in h)','Strecke (in km)'],e:0,q:(a,b,c)=>`Eine Wandergruppe schafft in ${a} Stunden ${de(b)} km. Wie weit kommt sie in ${c} Stunden?`,s:(c,x)=>`In ${c} Stunden kommt die Wandergruppe ${de(x)} km weit.`,per:{o:[4.5,5.5,3.5],p:[4.2,3.6,4.8,5.4],l:[4.8,5.2,3.6,4.75]}}
+];
+const DA=[
+ {h:['Anzahl der Maler','Zeit (in h)'],q:(a,b,c)=>`${a} Maler brauchen ${de(b)} Stunden, um die Fenster zu streichen. Wie lange brauchen ${c} Maler?`,s:(c,x)=>`${c} Maler brauchen ${de(x)} Stunden.`,u:'h',one:'1 Maler allein braucht länger.'},
+ {h:['Anzahl der Pumpen','Zeit (in h)'],q:(a,b,c)=>`${a} Pumpen brauchen ${de(b)} Stunden, um den Teich zu leeren. Wie lange brauchen ${c} Pumpen?`,s:(c,x)=>`${c} Pumpen brauchen ${de(x)} Stunden.`,u:'h',one:'1 Pumpe allein braucht länger.'},
+ {h:['Anzahl der Pferde','Zeit (in Tagen)'],q:(a,b,c)=>`Für ${a} Pferde reicht das Futter ${de(b)} Tage. Wie lange reicht es für ${c} Pferde?`,s:(c,x)=>`Für ${c} Pferde reicht das Futter ${de(x)} Tage.`,u:'Tage',one:'Für 1 Pferd reicht das Futter länger.'},
+ {h:['Anzahl der Freunde','Zeit (in h)'],q:(a,b,c)=>`Mit ${a} Freunden dauert ein Umzug ${de(b)} Stunden. Wie lange dauert er mit ${c} Freunden?`,s:(c,x)=>`Mit ${c} Freunden dauert der Umzug ${de(x)} Stunden.`,u:'h',one:'Mit 1 Freund dauert der Umzug länger.'}
+];
+function dreisatz(l){
+ if(Math.random()<.5){/* proportional: Wert für 1 durch Teilen */
+  const C=pick(DP);let a,c;do{a=l==='l'?ri(3,12):ri(2,8);c=ri(2,l==='l'?12:9);}while(a===c);
+  const per=pick(C.per[l]),b=r6(per*a),t=T(b,a,C.e),ans=r6(per*c);
+  t.ctx={kind:'p',text:C.q(a,b,c),head:C.h,rows:[[a,zv(t,b)],[1,'?'],[c,'?']],
+   pre:[],post:[{q:`Jetzt hoch zur ${c}: ${fm(t,per)} · ${c} = ?`,ans,w:`${fm(t,per)} · ${c} = ${fm(t,ans)}`,hint:`Rechne auf beiden Seiten das Gleiche: links · ${c}, also rechts auch · ${c}.`}],
+   sentence:C.s(c,ans),lead:`Für die 1: ${fm(t,b)} : ${a}. Dieses Teilen übst du jetzt.`};
+  return t;}
+ /* antiproportional: erst mal, dann durch */
+ for(;;){const C=pick(DA);const a=l==='l'?ri(3,12):ri(2,6),c=ri(2,l==='l'?16:8);if(a===c)continue;
+  const b=l==='o'?ri(2,12):l==='p'?ri(3,15):ri(6,30);const k=a*b,r=k/c;
+  if(isInt(r)&&(l!=='l'||Math.random()<.75))continue; if(decs(r)>(l==='l'?2:1)||r<1)continue;
+  const t=T(k,c,0);
+  t.ctx={kind:'a',text:C.q(a,b,c),head:C.h,rows:[[a,de(b)],[1,'?'],[c,'?']],
+   pre:[{q:`${C.one} Rechne: ${de(b)} · ${a} = ?`,ans:k,w:`${de(b)} · ${a} = ${de(k)}`,hint:`Antiproportional: links : ${a}, also rechts umgekehrt · ${a}.`}],post:[],
+   sentence:C.s(c,r),lead:`Jetzt von der 1 zur ${c}: links · ${c}, also rechts umgekehrt : ${c}. Dieses Teilen übst du jetzt: ${de(k)} : ${c}.`};
+  return t;}
+}
+
+/* ================= Rechenwege ================= */
+/* Jeder Weg: Name, wann er gut ist, ob er passt, Schritte, Kurzfassung, Tipp */
+function splitParts(t){const {a,b}=t,P=[];let x=r6(a);
+ if(x>=10*b){const p=r6(Math.floor(x/(10*b))*10*b);P.push(p);x=r6(x-p);}
+ if(x>=b){const p=r6(Math.floor(r6(x/b))*b);P.push(p);x=r6(x-p);}
+ if(x>0)P.push(x);
+ if(P.length===1&&isInt(a)){const c=[Math.floor(a/100)*100,Math.floor(a/10)*10].find(y=>y>0&&y<a&&y%b===0);if(c)return [c,r6(a-c)];}
+ return P;}
+function restHint(t,rest){const b=t.b,q=r6(rest/b);
+ if(t.e)return `Rechne in Cent: ${eur(rest)} = ${r6(rest*100)} ct. Teile ${r6(rest*100)} ct : ${b} und schreibe das Ergebnis wieder in Euro.`;
+ if(!isInt(rest)&&decs(rest)===1&&isInt(r6(q*10)))return `Rechne in Zehnteln: ${de(rest)} = ${r6(rest*10)} Zehntel. Teile ${r6(rest*10)} Zehntel : ${b} = ? Zehntel und schreibe das Ergebnis wieder mit Komma.`;
+ const w={0.5:'die Hälfte',0.25:'ein Viertel',0.75:'drei Viertel',0.2:'ein Fünftel'}[q];
+ if(isInt(rest)&&rest<b&&w)return `${de(rest)} ist kleiner als ${b}. Welcher Teil von ${b} ist ${de(rest)}? Die Hälfte? Ein Viertel?`;
+ if(isInt(rest)&&rest<b&&decs(q)<=1)return `${de(rest)} ist kleiner als ${b}, das Ergebnis ist also kleiner als 1. Rechne mit Zehnteln: ${de(rest)} = ${r6(rest*10)} Zehntel. Teile ${r6(rest*10)} Zehntel : ${b} = ? Zehntel und schreibe das Ergebnis als 0,…`;
+ if(isInt(rest)&&rest<b)return `${de(rest)} ist kleiner als ${b}, das Ergebnis ist also kleiner als 1. Rechne mit Hundertsteln: ${de(rest)} = ${r6(rest*100)} Hundertstel. Teile ${r6(rest*100)} : ${b} und schreibe das Ergebnis als Hundertstel (0,…).`;
+ if(isInt(rest)&&!isInt(q)){const f=Math.floor(q)*b;return `Zerlege weiter: ${rest} = ${f} + ${rest-f}. Rechne ${f} : ${b} und ${rest-f} : ${b} und zähle zusammen.`;}
+ if(isInt(rest)&&isInt(q)&&q>=10&&b>=10){const f=Math.floor(q/10)*10*b;if(f<rest)return `Zerlege: ${rest} = ${f} + ${rest-f}. Rechne ${f} : ${b} und ${rest-f} : ${b} und zähle zusammen.`;}
+ return `${b} · ? = ${de(rest)}`;}
+function kFactor(t){const g=gcd(t.a,t.b);for(let f=g;f>1;f--)if(g%f===0&&f<t.b)return f;return 0;}
+function kommaM(b){return [2,4,5,8,10,20,100].find(m=>isInt(r6(b*m)));}
+function komma10M(b){return decs(b)===1?10:100;}
+function longDiv(t){const b=t.b;if(!isInt(b)||b<2||[10,100,1000].includes(b))return null;
+ const s=t.e?r6(t.a).toFixed(2):String(r6(t.a));const [ip,dp='']=s.split('.');const digits=(ip+dp).split('').map(Number);const commaAt=ip.length;
+ let rem=0,started=false,i=0,extra=0,notes=[],sn=[],steps=[],q='';
+ for(;;){let d,app=false;
+  if(i>=commaAt&&rem===0&&started&&digits.slice(i).every(x=>x===0))break;
+  if(i<digits.length)d=digits[i];else{if(rem===0)break;d=0;app=true;if(++extra>3)return null;}
+  if(i===commaAt){if(q==='')q='0';q+=',';notes.push('Jetzt kommt das Komma. Setze im Ergebnis ein Komma.');sn.push('Komma setzen');}
+  const cur=rem*10+d;
+  if(app){notes.push(`Hänge eine 0 an. Aus dem Rest ${rem} wird ${cur}.`);sn.push('0 anhängen');}
+  else if(started){sn.push(`${d} herunterholen`);notes.push(rem?`Rest ${rem}. Hol die nächste Ziffer ${d} herunter: Aus ${rem} wird ${cur}.`:`Kein Rest. Hol die nächste Ziffer ${d} herunter.`);}
+  if(!started&&cur<b&&i<commaAt-1){notes.push(`${cur} ist zu klein für ${b}. Nimm die nächste Ziffer dazu.`);rem=cur;i++;continue;}
+  const qd=Math.floor(cur/b);rem=cur-qd*b;started=true;q+=qd;
+  steps.push({q:(notes.length?`<span class="muted">${notes.join(' ')}</span><br>`:'')+`Wie oft passt ${b} in ${cur}?`,ans:qd,hint:`Gehe die ${b}er-Reihe durch: ${b}, ${2*b}, ${3*b}, … Wie weit kommst du, ohne über ${cur} zu gehen?`,w:(sn.length?sn.join(', ')+': ':'')+`${cur} : ${b} = ${qd}, Rest ${rem}`});notes=[];sn=[];i++;}
+ if(steps.length>6)return null;
+ steps.push({q:`Lies das Ergebnis ab: ${fm(t,t.a)} : ${b} = ?`,ans:t.r,hint:`Schreibe deine Ziffern der Reihe nach auf: ${q}`,w:`${fm(t,t.a)} : ${b} = ${fm(t,t.r)}`});
+ return steps;}
+
+const M={
+ umkehr:{name:'Umkehraufgabe',icon:'↩',good:'Gut, wenn die Zahlen im Einmaleins vorkommen.',ex:'42 : 7 → 7 · ? = 42',
+  applies:t=>{const {a,b,r}=t;if(b===10&&!t.e)return true;if(!isInt(a)||!isInt(b)||r<1)return false;return (b<=12&&isInt(r*2)&&r<=20)||(isInt(r)&&r<=10&&b<=25)||(b<=20&&isInt(r)&&r%10===0&&r<=100)||(b===10&&isInt(r));},
+  tip:t=>`Frage dich: ${de(t.b)} · ? = ${de(t.a)}.`,
+  steps:t=>{const {a,b,r}=t;
+   if(b===10)return [{q:`Welche Zahl mal 10 ergibt ${de(a)}?<br><b>10 · ? = ${de(a)}</b>`,ans:r,hint:`Mal 10 rückt das Komma eine Stelle nach rechts. Rückwärts rückt es eine Stelle nach links.`,w:`10 · ${de(r)} = ${de(a)}`}];
+   if(isInt(r)&&r%10===0&&r>10&&b!==10)return [{q:`Denk dir bei ${a} die Null weg: <b>${a/10} : ${b} = ?</b>`,ans:r/10,hint:`${b} · ? = ${a/10}`,w:`${a/10} : ${b} = ${r/10}`},{q:`Jetzt hängst du die Null wieder an: <b>${a} : ${b} = ?</b>`,ans:r,hint:`Aus ${r/10} wird mit Null ${r}.`,w:`${a} : ${b} = ${r}, denn ${b} · ${r} = ${a}`}];
+   if(isInt(r))return [{q:`Welche Zahl mal ${b} ergibt ${a}?<br><b>${b} · ? = ${a}</b>`,ans:r,hint:b===10?`Bei mal 10 kommt eine Null dazu. Streiche sie wieder weg.`:`Gehe die ${b}er-Reihe durch: ${b}, ${2*b}, ${3*b}, …`,w:`${b} · ${r} = ${a}`}];
+   const fl=Math.floor(r),rest=a-b*fl;return [{q:`Welche Zahl mal ${b} kommt nah an ${a}, aber nicht darüber?<br><b>${b} · ? ≤ ${a}</b>`,ans:fl,hint:`Gehe die ${b}er-Reihe durch: ${b}, ${2*b}, ${3*b}, … Nimm die letzte Zahl, die nicht größer als ${a} ist.`,w:`${b} · ${fl} = ${b*fl}`},
+    {q:`${b} · ${fl} = ${b*fl}. Wie viel fehlt noch bis ${a}?`,ans:rest,hint:`Rechne ${a} − ${b*fl}.`,w:`Es ${rest===1?'fehlt':'fehlen'} noch ${a} − ${b*fl} = ${rest}.`},
+    {q:`Es ${rest===1?'fehlt':'fehlen'} noch ${rest}. Das ist genau die Hälfte von ${b}. Darum kommt 0,5 dazu: ${fl} + 0,5 = ?`,ans:r,w:`${fl} + 0,5 = ${de(r)}`}];},
+  sum:t=>`${t.b} · ${de(t.r)} = ${de(t.a)}, also ist ${de(t.a)} : ${t.b} = ${de(t.r)}.`},
+ kuerzen:{name:'Beide Zahlen teilen',icon:'⇣',good:'Gut, wenn beide Zahlen durch dieselbe Zahl teilbar sind, z. B. beide gerade.',ex:'9 : 6 = 3 : 2',
+  applies:t=>isInt(t.a)&&isInt(t.b)&&t.b>2&&![10,100,1000].includes(t.b)&&kFactor(t)>1,
+  tip:t=>{const f=kFactor(t);return `Beide Zahlen lassen sich durch ${f} teilen: ${t.a} : ${t.b} = ${t.a/f} : ${t.b/f}. Das Ergebnis bleibt gleich.`;},
+  steps:t=>{const f=kFactor(t),A=t.a/f,B=t.b/f;return [
+   {q:`Teile beide Zahlen durch ${f}. Das Ergebnis bleibt dabei gleich.<br><b>${t.a} : ${f} = ?</b>`,ans:A,hint:`${f} · ? = ${t.a}`,w:`${t.a} : ${f} = ${A}`},
+   {q:`Und die zweite Zahl: <b>${t.b} : ${f} = ?</b>`,ans:B,hint:`${f} · ? = ${t.b}`,w:`${t.b} : ${f} = ${B}`},
+   {q:`Jetzt ist die Aufgabe leichter: <b>${A} : ${B} = ?</b>`,ans:t.r,hint:B===2?`Durch 2 heißt halbieren. Die Hälfte von ${A} ist …`:`${B} · ? = ${A}`,w:`${A} : ${B} = ${de(t.r)}`}];},
+  sum:t=>{const f=kFactor(t);return `${t.a} : ${t.b} = ${t.a/f} : ${t.b/f} = ${de(t.r)} (beide Zahlen durch ${f} geteilt)`;}},
+ zerlegen:{name:'Zerlegen',icon:'✂',good:'Gut, wenn sich die Zahl in glatte Teile zerlegen lässt.',ex:'9 : 6 → 6 : 6 + 3 : 6',
+  applies:t=>isInt(t.b)&&splitParts(t).length>=2,
+  tip:t=>{const P=splitParts(t);return `Zerlege ${fm(t,t.a)} in ${P.map(p=>fm(t,p)).join(' + ')} und teile jeden Teil einzeln durch ${t.b}.`;},
+  steps:t=>{const P=splitParts(t),Q=P.map(p=>r6(p/t.b)),n=P.length,ord=['zuerst','als Nächstes','zum Schluss'];
+   const st=P.map((p,k)=>({q:(k===0?`Zerlege ${fm(t,t.a)} in Teile, die sich leicht teilen lassen: ${fm(t,t.a)} = ${P.map(x=>fm(t,x)).join(' + ')}.<br>`:'')+`Rechne ${k===0?'zuerst':k===n-1?'den letzten Teil':'den nächsten Teil'}: <b>${fm(t,p)} : ${t.b} = ?</b>`,ans:Q[k],hint:k===n-1&&!isInt(Q[k])?restHint(t,p):`${t.b} · ? = ${fm(t,p)}`,w:(k===0?`${fm(t,t.a)} = ${P.map(x=>fm(t,x)).join(' + ')}. Dann `:'')+`${fm(t,p)} : ${t.b} = ${fm(t,Q[k])}`}));
+   st.push({q:`Zähle alle Ergebnisse zusammen: <b>${Q.map(q=>fm(t,q)).join(' + ')} = ?</b>`,ans:t.r,w:`${Q.map(q=>fm(t,q)).join(' + ')} = ${fm(t,t.r)}`});return st;},
+  sum:t=>{const P=splitParts(t);return `${fm(t,t.a)} = ${P.map(p=>fm(t,p)).join(' + ')} → ${P.map(p=>fm(t,r6(p/t.b))).join(' + ')} = ${fm(t,t.r)}`;}},
+ cent:{name:'In Cent rechnen',icon:'¢',good:'Gut bei Euro-Beträgen mit Komma.',ex:'7,50 € = 750 ct → 750 : 3',
+  applies:t=>t.e&&!isInt(t.a)&&isInt(t.b),
+  tip:t=>`Rechne in Cent: ${eur(t.a)} = ${r6(t.a*100)} ct. Dann ist kein Komma mehr da.`,
+  steps:t=>{const A=r6(t.a*100),R=r6(t.r*100);return [
+   {q:`Rechne den Betrag in Cent um: <b>${eur(t.a)} = ? ct</b>`,ans:A,hint:`1 € = 100 ct. Also mal 100: Das Komma rückt zwei Stellen nach rechts.`,w:`${eur(t.a)} = ${A} ct`},
+   {q:`Jetzt ohne Komma: <b>${A} ct : ${t.b} = ? ct</b>`,ans:R,hint:`${t.b} · ? = ${A}`,w:`${A} ct : ${t.b} = ${R} ct`},
+   {q:`Zurück in Euro: <b>${R} ct = ? €</b>`,ans:t.r,hint:`100 ct = 1 €. Setze das Komma zwei Stellen von rechts.`,w:`${R} ct = ${eur(t.r)}`}];},
+  sum:t=>`${eur(t.a)} = ${r6(t.a*100)} ct; ${r6(t.a*100)} : ${t.b} = ${r6(t.r*100)} ct = ${eur(t.r)}`},
+ zehntel:{name:'In Zehnteln rechnen',icon:'⅒',good:'Gut, wenn die Zahl eine Stelle nach dem Komma hat.',ex:'13,8 = 138 Zehntel → 138 : 6',
+  applies:t=>!t.e&&isInt(t.b)&&!isInt(t.a)&&decs(t.a)===1&&isInt(r6(t.r*10)),
+  tip:t=>`Rechne in Zehnteln: ${de(t.a)} = ${r6(t.a*10)} Zehntel. Dann ist kein Komma mehr da.`,
+  steps:t=>{const A=r6(t.a*10),R=r6(t.r*10);return [
+   {q:`Schreibe die Zahl in Zehnteln: <b>${de(t.a)} = ? Zehntel</b>`,ans:A,hint:`1 = 10 Zehntel. Also mal 10: Das Komma rückt eine Stelle nach rechts.`,w:`${de(t.a)} = ${A} Zehntel`},
+   {q:`Jetzt ohne Komma: <b>${A} Zehntel : ${t.b} = ? Zehntel</b>`,ans:R,hint:R>=10&&A>=10*t.b?`Zerlege ${A} in Teile, die durch ${t.b} gehen, z. B. ${Math.floor(A/(10*t.b))*10*t.b} + ${A-Math.floor(A/(10*t.b))*10*t.b}.`:`${t.b} · ? = ${A}`,w:`${A} : ${t.b} = ${R} Zehntel`},
+   {q:`Zurück zur Kommazahl: <b>${R} Zehntel = ?</b>`,ans:t.r,hint:`10 Zehntel = 1. Setze das Komma eine Stelle von rechts.`,w:`${R} Zehntel = ${de(t.r)}`}];},
+  sum:t=>`${de(t.a)} = ${r6(t.a*10)} Zehntel; ${r6(t.a*10)} : ${t.b} = ${r6(t.r*10)} Zehntel = ${de(t.r)}`},
+ halbieren:{name:'Halbieren',icon:'½',good:'Gut bei : 2, : 4, : 8 oder : 16.',ex:': 4 = zweimal halbieren',
+  applies:t=>[2,4,8,16].includes(t.b),
+  tip:t=>t.b===2?`: 2 heißt halbieren.`:`: ${t.b} heißt ${Math.log2(t.b)}-mal halbieren.`,
+  steps:t=>{const n=Math.log2(t.b);let x=t.a;const s=[];for(let i=0;i<n;i++){const h=r6(x/2);s.push({q:`${i===0?(n===1?': 2 heißt halbieren. ':`: ${t.b} heißt ${n}-mal halbieren. `):''}<b>Die Hälfte von ${fm(t,x)} = ?</b>`,ans:h,hint:restHalf(t,x),w:`${fm(t,x)} : 2 = ${fm(t,h)}`});x=h;}return s;},
+  sum:t=>{const n=Math.log2(t.b);let x=t.a,s=[fm(t,x)];for(let i=0;i<n;i++){x=r6(x/2);s.push(fm(t,x));}return `${n===1?'Halbieren':n+'-mal halbieren'}: ${s.join(' → ')}`;}},
+ komma:{name:'Komma weg: geschickt malnehmen',icon:'×',good:'Wenn die Zahl, durch die du teilst, ein Komma hat. Nimm die kleinste Zahl, die das Komma wegmacht.',ex:'210 : 3,5 = 420 : 7',
+  applies:t=>!isInt(t.b)&&r6(t.b*kommaM(t.b))!==1,
+  tip:t=>{const m=kommaM(t.b);return `Nimm beide Zahlen mal ${m}, dann hat ${de(t.b)} kein Komma mehr. Das Ergebnis bleibt gleich.`;},
+  steps:t=>kommaSteps(t,kommaM(t.b)),
+  sum:t=>{const m=kommaM(t.b);return `${fm(t,t.a)} : ${de(t.b)} = ${de(t.a*m)} : ${de(t.b*m)} = ${de(t.r)} (beide Zahlen mal ${m})`;}},
+ komma10:{name:'Komma weg: mal 10 oder 100',icon:'×',good:'Klappt immer: Eine Stelle nach dem Komma → mal 10, zwei Stellen → mal 100.',ex:'13,5 : 1,5 = 135 : 15',
+  applies:t=>!isInt(t.b)&&kommaM(t.b)!==komma10M(t.b),
+  tip:t=>{const m=komma10M(t.b);return `Nimm beide Zahlen mal ${m}: ${fm(t,t.a)} : ${de(t.b)} = ${de(t.a*m)} : ${de(t.b*m)}.`;},
+  steps:t=>kommaSteps(t,komma10M(t.b)),
+  sum:t=>{const m=komma10M(t.b);return `${fm(t,t.a)} : ${de(t.b)} = ${de(t.a*m)} : ${de(t.b*m)} = ${de(t.r)} (beide Zahlen mal ${m})`;}},
+ zehnerweise:{name:'Schritt für Schritt durch 10',icon:'↓',good:'Gut bei : 100 und : 1000: mehrmals durch 10 teilen.',ex:'450 : 100 → 45 → 4,5',
+  applies:t=>[100,1000].includes(t.b),
+  tip:t=>`: ${t.b} heißt ${String(t.b).length-1}-mal durch 10 teilen.`,
+  steps:t=>{const n=String(t.b).length-1;let x=t.a;const s=[];for(let i=0;i<n;i++){const h=r6(x/10);s.push({q:`${i===0?`: ${t.b} heißt ${n}-mal durch 10 teilen. `:''}<b>${de(x)} : 10 = ?</b>`,ans:h,hint:`Durch 10: Jede Ziffer wird eine Stelle kleiner, das Komma rückt eine Stelle nach links.`,w:`${de(x)} : 10 = ${de(h)}`});x=h;}return s;},
+  sum:t=>{const n=String(t.b).length-1;let x=t.a,s=[de(x)];for(let i=0;i<n;i++){x=r6(x/10);s.push(de(x));}return `${n}-mal durch 10: ${s.join(' → ')}`;}},
+ passt:{name:'Wie oft passt es in 1?',icon:'1',good:'Gut bei : 0,5, : 0,25 und : 0,2.',ex:': 0,5 = mal 2',
+  applies:t=>t.b<1&&isInt(r6(1/t.b)),
+  tip:t=>`${de(t.b)} passt ${r6(1/t.b)}-mal in 1. Durch ${de(t.b)} teilen heißt also mal ${r6(1/t.b)} rechnen.`,
+  steps:t=>{const k=r6(1/t.b);return [{q:`<b>Wie oft passt ${de(t.b)} in 1?</b>`,ans:k,hint:`${de(t.b)} + ${de(t.b)}${k>2?' + …':''} = 1`,w:`${de(t.b)} passt ${k}-mal in 1.`},
+   {q:`Dann passt ${de(t.b)} in ${fm(t,t.a)} ${k}-mal so oft: <b>${fm(t,t.a)} · ${k} = ?</b>`,ans:t.r,hint:mulHint(t.a,k),w:`${fm(t,t.a)} · ${k} = ${de(t.r)}`}];},
+  sum:t=>`Durch ${de(t.b)} teilen heißt mal ${r6(1/t.b)}: ${fm(t,t.a)} · ${r6(1/t.b)} = ${de(t.r)}`},
+ stellen:{name:'Komma verschieben',icon:'←',good:'Gut bei : 10, : 100 und : 1000.',ex:'45 : 100 = 0,45',
+  applies:t=>[10,100,1000].includes(t.b),
+  tip:t=>{const n=String(t.b).length-1;return `Bei : ${t.b} rückt das Komma ${n} ${n===1?'Stelle':'Stellen'} nach links.`;},
+  steps:t=>{const n=String(t.b).length-1;return [{q:`<b>Wie viele Nullen hat ${t.b}?</b>`,ans:n,w:`${t.b} hat ${n} ${n===1?'Null':'Nullen'}.`},
+   {q:`Durch ${t.b} teilen heißt: Das Komma rückt ${n} ${n===1?'Stelle':'Stellen'} nach links.<br><b>${fm(t,t.a)} : ${t.b} = ?</b>`,ans:t.r,hint:`Schreibe ${fm(t,t.a)} mit Komma: ${zeroPad(t.a,n)}. Rücke das Komma ${n===1?'eine Stelle':n+' Stellen'} nach links. Fehlen Ziffern, schreibe Nullen davor.`,w:`${fm(t,t.a)} : ${t.b} = ${de(t.r)}`}];},
+  sum:t=>{const n=String(t.b).length-1;return `Komma ${n} ${n===1?'Stelle':'Stellen'} nach links: ${de(t.a)} : ${t.b} = ${de(t.r)}`;}},
+ schriftlich:{name:'Schriftlich teilen',icon:'✎',good:'Klappt immer, auch bei großen Zahlen.',ex:'Ziffer für Ziffer von vorne',
+  applies:t=>!!longDiv(t),
+  tip:()=>`Teile Ziffer für Ziffer. Fang vorne an und frage immer: Wie oft passt die Zahl hinein?`,
+  steps:t=>longDiv(t),
+  sum:t=>`Schriftlich, Ziffer für Ziffer: ${fm(t,t.a)} : ${t.b} = ${fm(t,t.r)}`}
+};
+function mulHint(x,m){if(m===10||m===100)return `Mal ${m}: Das Komma rückt ${m===10?'eine Stelle':'zwei Stellen'} nach rechts.`;const g=Math.floor(x),k=r6(x-g);return g&&k?`Rechne in Teilen: ${g} · ${m} und ${de(k)} · ${m}. Dann zähle zusammen.`:`Rechne ${de(x)} · ${m} wie mit Geld: ${de(x)} € · ${m}.`;}
+function kommaSteps(t,m){const A=r6(t.a*m),B=r6(t.b*m);return [
+ {q:`${de(t.b)} hat ein Komma. Nimm beide Zahlen mal ${m}. Dann teilst du durch eine Zahl ohne Komma. Das Ergebnis bleibt gleich.<br><b>${fm(t,t.a)} · ${m} = ?</b>`,ans:A,hint:mulHint(t.a,m),w:`${fm(t,t.a)} · ${m} = ${de(A)}`},
+ {q:`Und die zweite Zahl: <b>${de(t.b)} · ${m} = ?</b>`,ans:B,hint:mulHint(t.b,m),w:`${de(t.b)} · ${m} = ${de(B)}`},
+ {q:`Jetzt teilst du durch eine ganze Zahl: <b>${de(A)} : ${de(B)} = ?</b>`,ans:t.r,hint:B===1?`Durch 1 teilen ändert nichts.`:restHint({a:A,b:B,r:t.r,e:0},A),w:`${de(A)} : ${de(B)} = ${de(t.r)}`}];}
+function restHalf(t,x){if(t.e)return `${eur(x)} = ${r6(x*100)} ct. Halbiere die Cent und schreibe das Ergebnis wieder in Euro.`;
+ if(isInt(x)&&x>=20&&x%10!==0){const z=Math.floor(x/10)*10;return `Zerlege: ${x} = ${z} + ${x-z}. Halbiere beide Teile und zähle zusammen.`;}
+ if(!isInt(x)){const g=Math.floor(x);return `Zerlege: ${de(x)} = ${g} + ${de(r6(x-g))}. Halbiere beide Teile und zähle zusammen.`;}
+ return `Denk an Geld: ${x} € gerecht an 2 Kinder verteilen. Wie viel bekommt jedes?`;}
+function zeroPad(a,n){const s=de(a),ip=s.split(',')[0].length,z=Math.max(0,n+1-ip);return '0'.repeat(z)+(s.includes(',')?s:s+',0');}
+const ORDER={ein:['umkehr','kuerzen','zerlegen','halbieren','stellen','schriftlich'],komma:['kuerzen','zehntel','zerlegen','umkehr','halbieren','stellen','schriftlich'],euro:['cent','zerlegen','halbieren','schriftlich'],gross:['zerlegen','kuerzen','umkehr','halbieren','stellen','schriftlich'],zehn:['stellen','zehnerweise','umkehr'],dez:['passt','komma','komma10'],drei:['cent','zehntel','kuerzen','zerlegen','umkehr','halbieren','passt','komma','komma10','stellen','schriftlich']};
+function waysFor(t,topic){return ORDER[topic].filter(id=>M[id].applies(t)).slice(0,4);}
+function tipsFor(t,topic){const {a,b,r}=t,T=[];
+ if(!isInt(b))T.push(b<1?`Du teilst durch eine Zahl kleiner als 1. Dann wird das Ergebnis größer als ${fm(t,a)}.`:`Überschlag: ${fm(t,a)} : ${Math.round(b)} ist ungefähr ${de(Math.round(a/Math.round(b)))}. Das Ergebnis liegt in der Nähe.`);
+ else if(r<1)T.push(`${fm(t,a)} ist kleiner als ${b}. Das Ergebnis ist also kleiner als 1.`);
+ else if(r>=10){const st=r>=100?100:10;let lo=Math.floor(r/st)*st,hi=lo+st;if(lo===r){lo=r-st;hi=r+st;}T.push(`Überschlag: ${b} · ${fm(t,lo)} = ${fm(t,b*lo)} und ${b} · ${fm(t,hi)} = ${fm(t,b*hi)}. Das Ergebnis liegt zwischen ${fm(t,lo)} und ${fm(t,hi)}.`);}
+ else if(isInt(r))T.push(`Denk an die ${b}er-Reihe: ${b}, ${2*b}, ${3*b}, … Wann kommt ${a}?`);
+ else{const lo=Math.floor(r);T.push(`Überschlag: ${b} · ${fm(t,lo)} = ${fm(t,b*lo)} und ${b} · ${fm(t,lo+1)} = ${fm(t,b*(lo+1))}. Das Ergebnis liegt zwischen ${fm(t,lo)} und ${fm(t,lo+1)}, ist also ${t.e?'kein glatter Euro-Betrag':'keine ganze Zahl'}.`);}
+ const w=waysFor(t,topic);if(w.length)T.push(M[w[0]].tip(t));if(w.length>1)T.push(M[w[1]].tip(t));
+ T.push(`Probe: Dein Ergebnis mal ${de(b)} muss ${fm(t,a)} ergeben.`);return T;}
+
+/* ================= Zustand ================= */
+const $=id=>document.getElementById(id);
+const KEY='teilen-dreisatz-v1';
+let P={cells:{},ways:{},err:{},check:null,name:'',kl:''};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+const PASS=6,SIZE=8;
+const pips=l=>`<span class="pips">${[1,2,3].map(i=>`<i class="${i<=LVS.indexOf(l)+1?'f':''}"></i>`).join('')}</span>`;
+const lvTag=l=>`<span class="lv c-${l}">${pips(l)} ${LV[l]}</span>`;
+const topic=id=>TOPICS.find(t=>t.id===id);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400);}
+const VIEWS=['vHome','vWays','vCards','vTask','vRes'];
+function show(v,tab){VIEWS.forEach(x=>$(x).hidden=x!==v);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tab));window.scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='home')home();if(b.dataset.v==='ways')waysView();if(b.dataset.v==='cards')cardsView();});
+function parseNum(s){s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(/[^0-9,.\/-]/g,'');if(!s)return NaN;
+ if(s.includes('/')){const[a,b]=s.split('/').map(x=>parseFloat(x.replace(',','.')));return a/b;}
+ if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');else if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'');return parseFloat(s.replace(',','.'));}
+
+/* ================= Startseite ================= */
+function nextCell(){const isDone=(id,l)=>(P.cells[id+l]||{}).best>=PASS;
+ if(P.check){const f=P.check.falsch.find(id=>!isDone(id,'o'));if(f)return [f,'o'];}
+ for(const t of TOPICS)for(const l of LVS){if(isDone(t.id,l))continue;
+  if(l==='o'&&P.check&&CHK.includes(t.id)&&!P.check.falsch.includes(t.id))continue; /* im Start-Check gekonnt: Orange überspringen */
+  return [t.id,l];}
+ return null;}
+function home(){
+ const done=TOPICS.reduce((n,t)=>n+LVS.filter(l=>(P.cells[t.id+l]||{}).best>=PASS).length,0),N=TOPICS.length*3,nx=nextCell();
+ $('vHome').innerHTML=`<div class="card stack">
+   <h1>Dividieren wie ein Profi</h1>
+   <p class="muted">Hier übst du das Dividieren (Teilen): vom Einmaleins über Kommazahlen bis zu Euro-Beträgen. Das brauchst du auch beim Dreisatz. Bei jeder Aufgabe suchst du dir einen Rechenweg aus und rechnest Schritt für Schritt. Tipp-Karten und Hilfe gibt es jederzeit.</p>
+   <div class="total" role="img" aria-label="${done} von ${N} Stationen geschafft"><div style="width:${done/N*100}%"></div></div>
+   <div class="row" style="justify-content:space-between"><span class="small muted">${done} von ${N} Stationen geschafft · Jede Station: ${SIZE} Aufgaben, ab ${PASS} richtigen geschafft</span>${nx?`<button type="button" class="btn pri" id="go1">Weiter: ${topic(nx[0]).name} · ${LV[nx[1]]}</button>`:''}</div>
+  </div>
+  <div class="card stack"><h2>Wo fange ich an?</h2>${P.check?`<p>Dein Start-Check: <b>${P.check.ok} von ${P.check.n}</b> richtig. ${P.check.falsch.length?`Übe diese Stationen zuerst (Orange): <b>${P.check.falsch.map(id=>topic(id).name).join(', ')}</b>. Der Knopf „Weiter“ oben führt dich hin.`:'Alles richtig! Starte bei Pink oder gleich beim Dreisatz.'}</p>`:`<p class="muted">Mach zuerst den Start-Check: ${CHK.length} kurze Aufgaben, ungefähr 5 Minuten. Danach weißt du, mit welcher Station du anfangen solltest.</p>`}<div class="row"><button type="button" class="btn ${P.check?'sec':'pri'}" id="chk">${P.check?'Start-Check wiederholen':'Start-Check machen'}</button></div></div>
+  <div class="card"><div class="gridhead"><span></span>${LVS.map(lvTag).join('')}</div>
+  ${TOPICS.map(t=>`<div class="st"><div><h3>${t.name}</h3><div class="small muted">${t.sub}</div></div>${LVS.map(l=>{const c=P.cells[t.id+l],d=c&&c.best>=PASS,n=nx&&nx[0]===t.id&&nx[1]===l;return `<button type="button" class="cell c-${l} ${d?'done':''} ${n?'next':''}" data-t="${t.id}" data-l="${l}" aria-label="${t.name}, ${LV[l]}${c?', beste Runde '+c.best+' von '+SIZE:''}"><span><span class="nm">${LV[l]}</span><br class="nm"><b>${c?c.best+'/'+SIZE:'Start'}</b></span></button>`;}).join('')}</div>`).join('')}</div>
+  <div class="card stack"><h2>Stand für IServ sichern</h2><div id="saveHome"></div></div>`;
+ $('vHome').querySelectorAll('.cell').forEach(b=>b.onclick=()=>startSet(b.dataset.t,b.dataset.l));
+ if(nx)$('go1').onclick=()=>startSet(nx[0],nx[1]);
+ $('chk').onclick=startCheck;
+ saveBox($('saveHome'));show('vHome','home');}
+
+/* ================= Start-Check ================= */
+const CHK=['ein','komma','euro','gross','zehn','dez'];
+function startCheck(){const list=CHK.map(id=>({id,t:GEN[id].o()}));let i=0;const res=[];
+ const step=()=>{if(i>=list.length){endCheck(list,res);return;}const {id,t}=list[i];A={t};
+  $('vTask').className='c-o';
+  $('vTask').innerHTML=`<div class="card stack"><div class="qhead"><b>Start-Check</b><span class="small muted">Aufgabe ${i+1} von ${list.length}</span></div>
+   <div class="pr"><div style="width:${i/list.length*100}%"></div></div>
+   <p class="muted">Rechne im Kopf oder auf einem Zettel. Hier gibt es noch keine Hilfe. Ein Fehler ist nicht schlimm, er zeigt dir nur, wo du üben solltest.</p>
+   <div class="eq">${fm(t,t.a)} : ${de(t.b)} = <span class="qm">?</span></div>
+   <div class="numrow"><input class="numin" id="ci" inputmode="decimal" autocomplete="off" aria-label="Deine Antwort" placeholder="?"><button type="button" class="btn pri" id="cb">Weiter</button></div>
+   <button type="button" class="btn ghost" id="cs" style="justify-self:start">Weiß ich nicht</button></div>`;
+  const go=v=>{const ok=same(v,t.r);if(!ok&&isFinite(v)){const dg=diagnose(v,t.r);if(dg)noteErr(dg.id);}res.push({id,t,v,ok});i++;step();};
+  $('cb').onclick=()=>{if($('ci').value.trim()===''){toast('Trage zuerst eine Zahl ein.');return;}go(parseNum($('ci').value));};
+  $('ci').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cb').click();}});
+  $('cs').onclick=()=>go(NaN);$('ci').focus({preventScroll:true});show('vTask','home');};
+ step();}
+function endCheck(list,res){const ok=res.filter(r=>r.ok).length,falsch=res.filter(r=>!r.ok).map(r=>r.id);
+ const d=new Date();P.check={ok,n:res.length,falsch,datum:d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};store();
+ $('vRes').className='c-o';
+ $('vRes').innerHTML=`<div class="card stack"><div class="qhead"><b>Start-Check</b></div><div class="big">${ok} von ${res.length}</div>
+  <ul class="chk">${res.map(r=>`<li>${r.ok?'✓':'✗'} <b>${topic(r.id).name}:</b> ${fm(r.t,r.t.a)} : ${de(r.t.b)} = ${fm(r.t,r.t.r)}${r.ok?'':isFinite(r.v)?` <span class="muted">(du: ${de(r.v)})</span>`:' <span class="muted">(ausgelassen)</span>'}</li>`).join('')}</ul>
+  <p>${falsch.length?`Fang mit <b>${topic(falsch[0]).name}</b> an. Dort lernst du Schritt für Schritt, wie es geht.`:'Super, alles richtig! Übe bei Pink weiter oder geh gleich zum Teilen im Dreisatz.'}</p>
+  <div class="row"><button type="button" class="btn pri" id="c1">${falsch.length?topic(falsch[0]).name+' · Orange starten':'Teilen im Dreisatz starten'}</button><button type="button" class="btn ghost" id="c2">Zur Übersicht</button></div></div>`;
+ $('c1').onclick=()=>falsch.length?startSet(falsch[0],'o'):startSet('drei','o');$('c2').onclick=home;show('vRes','home');}
+
+/* ================= Eine Runde ================= */
+let S=null,A=null;
+function buildSet(t,l){const out=[],seen=new Set();while(out.length<SIZE){let q,k=0;do{q=GEN[t][l]();k++;}while(seen.has(q.a+':'+q.b)&&k<40);seen.add(q.a+':'+q.b);out.push(q);}return out;}
+function startSet(t,l){S={t,l,list:buildSet(t,l),i:0,ok:0};taskStep();}
+function taskStep(){const t=S.list[S.i];A={t,phase:'pre',way:null,steps:[],si:0,wrong:0,helped:false,tips:tipsFor(t,S.t),tipN:0,directFail:false};
+ const tp=topic(S.t),c=t.ctx;
+ $('vTask').className='c-'+S.l;
+ $('vTask').innerHTML=`<div class="card stack">
+  <div class="qhead"><b>${tp.name}</b>${lvTag(S.l)}</div>
+  <div class="row small muted"><span>Aufgabe ${S.i+1} von ${SIZE}</span><span>· ${S.ok} richtig</span></div>
+  <div class="pr"><div style="width:${S.i/SIZE*100}%"></div></div>
+  ${c?`<p class="ctx">${c.text}</p><table class="z"><tr><th>${c.head[0]}</th><th>${c.head[1]}</th></tr>${c.rows.map((r,k)=>`<tr><td>${r[0]}</td><td id="z${k}">${r[1]}</td></tr>`).join('')}</table>`:''}
+  <div class="eq" id="eq">${fm(t,t.a)} : ${de(t.b)} = <span class="qm">?</span></div>
+  <div id="pre" class="log"></div>
+  <div id="work" class="stack"></div>
+  <div id="tipBox" class="stack"></div>
+  <div id="helpBox"></div>
+  <div class="row" id="tools"><button type="button" class="btn tipb" id="tipBtn">Tipp-Karte ziehen (${A.tips.length})</button><button type="button" class="btn sec" id="helpBtn">Hilfe</button></div>
+ </div>`;
+ $('tipBtn').onclick=drawTip;$('helpBtn').onclick=toggleHelp;
+ if(c&&c.pre.length){$('eq').hidden=true;runSteps(c.pre,$('pre'),()=>{fillZ(1,de(t.a));$('eq').hidden=false;$('pre').insertAdjacentHTML('beforeend',`<p class="muted">${c.lead}</p>`);chooseWay();});}
+ else{if(c)$('pre').innerHTML=`<p class="muted">${c.lead}</p>`;chooseWay();}
+ show('vTask','home');}
+function drawTip(){if(A.tipN>=A.tips.length)return;const n=A.tipN++;$('tipBox').insertAdjacentHTML('beforeend',`<div class="tipcard"><b>Tipp-Karte ${n+1}</b><br>${A.tips[n]}</div>`);const left=A.tips.length-A.tipN;$('tipBtn').textContent=left?`Tipp-Karte ziehen (${left})`:'Keine Tipp-Karten mehr';$('tipBtn').disabled=!left;}
+function toggleHelp(){const h=$('helpBox');if(h.innerHTML){h.innerHTML='';return;}
+ if(A.way&&A.way!=='direkt'){h.innerHTML=`<div class="help">${methodHelp(A.way)}</div>`;}
+ else{const w=waysFor(A.t,S.t);h.innerHTML=`<div class="help"><h3>Welcher Rechenweg passt?</h3><p>Schau dir die Zahlen genau an:</p><ul>${w.map(id=>`<li><b>${M[id].name}:</b> ${M[id].good}</li>`).join('')}</ul><p>Nimm den Weg, bei dem du am sichersten bist. Alle Wege führen zum gleichen Ergebnis.</p></div>`;}
+ h.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function chooseWay(msg){A.phase='choose';const t=A.t,w=waysFor(t,S.t);
+ $('work').innerHTML=`${msg?`<div class="fb n">${msg}</div>`:''}<h3>Welchen Rechenweg nimmst du?</h3><div class="ways">${w.map(id=>`<button type="button" class="way" data-w="${id}"><b>${M[id].icon} ${M[id].name}</b><span class="small">${M[id].good}</span><span class="ex">z. B. ${M[id].ex}</span></button>`).join('')}${A.directFail?'':`<button type="button" class="way direct" data-w="direkt"><b>⚡ Ich weiß es schon</b><span class="small">Gib das Ergebnis direkt ein.</span></button>`}</div>`;
+ $('work').querySelectorAll('.way').forEach(b=>b.onclick=()=>startWay(b.dataset.w));}
+function startWay(id){A.way=id;A.phase='steps';$('helpBox').innerHTML='';
+ if(id!=='direkt'){P.ways[id]=(P.ways[id]||0)+1;store();}
+ const t=A.t,steps=id==='direkt'?[{q:`<b>${fm(t,t.a)} : ${de(t.b)} = ?</b>`,ans:t.r,direct:true,w:`${fm(t,t.a)} : ${de(t.b)} = ${fm(t,t.r)}`}]:M[id].steps(t);
+ $('work').innerHTML=`<h3>${id==='direkt'?'⚡ Direkt':M[id].icon+' '+M[id].name}</h3><div class="log" id="log"></div><button type="button" class="btn ghost" id="switch" style="justify-self:start">Anderen Rechenweg wählen</button>`;
+ $('switch').onclick=()=>chooseWay();
+ runSteps(steps,$('log'),afterDivision);}
+/* Typische Fehler erkennen */
+function diagnose(v,ans){if(!isFinite(v)||!isFinite(ans)||v===0||ans===0)return null;
+ const t=A&&A.t,fin=t&&same(ans,t.r);
+ if(fin||!isInt(ans)||!isInt(v))for(const k of [10,100,1000])if(same(v,r6(ans*k))||same(r6(v*k),ans))return {id:'komma',msg:'Die Ziffern stimmen, aber das Komma sitzt an der falschen Stelle. Mach einen Überschlag: Wie groß muss das Ergebnis ungefähr sein?'};
+ if(!fin)return null;
+ if(isInt(t.b)&&isInt(r6(t.a*100))){
+  if(same(v,r6(t.b/t.a)))return {id:'tausch',msg:`Du hast andersherum geteilt. Es heißt ${fm(t,t.a)} : ${t.b}, nicht ${t.b} : ${fm(t,t.a)}. Die erste Zahl wird geteilt.`};
+  const fl=Math.floor(t.r),rest=r6(t.a-fl*t.b);
+  if(rest>0&&isInt(rest)&&(same(v,r6(fl+rest/10))||same(v,r6(fl+rest/100))))return {id:'rest',msg:`${fm(t,t.a)} : ${t.b} = ${fl} Rest ${rest}. Der Rest ${rest} ist aber nicht „,${rest}“. Den Rest musst du weiter teilen: ${rest} : ${t.b}.`};}
+ return null;}
+function noteErr(id){P.err=P.err||{};P.err[id]=(P.err[id]||0)+1;store();}
+/* Schritte nacheinander abfragen */
+function runSteps(steps,box,done){let i=0,wrong=0;
+ const next=()=>{if(i>=steps.length){done();return;}const s=steps[i];wrong=0;
+  const f=document.createElement('div');f.className='stack';f.innerHTML=`<div class="stepq">${s.q}</div><div class="numrow"><input class="numin" inputmode="decimal" autocomplete="off" aria-label="Deine Antwort" placeholder="?"><button type="button" class="btn pri">Prüfen</button></div><div class="fbx"></div>`;
+  box.appendChild(f);const inp=f.querySelector('input'),btn=f.querySelector('button'),fb=f.querySelector('.fbx');inp.focus({preventScroll:true});
+  const finish=(helped)=>{f.remove();box.insertAdjacentHTML('beforeend',`<div class="done ${helped?'helped':''}"><i>${helped?'→':'✓'}</i><span>${s.w}</span></div>`);i++;next();};
+  const check=()=>{const v=parseNum(inp.value);if(inp.value.trim()===''){toast('Trage zuerst eine Zahl ein.');return;}
+   if(same(v,s.ans)){finish(false);return;}
+   wrong++;inp.classList.add('wrong');
+   const dg=diagnose(v,s.ans);if(dg)noteErr(dg.id);
+   if(s.direct){A.directFail=true;f.remove();chooseWay((dg?dg.msg+' ':'Noch nicht richtig. ')+'Such dir einen Rechenweg aus und rechne Schritt für Schritt.');return;}
+   if(wrong===1){fb.innerHTML=`<div class="fb n">Noch nicht. ${dg?'<b>Achtung:</b> '+dg.msg:s.hint?'<b>Hinweis:</b> '+s.hint:'Rechne den Schritt noch einmal genau.'}</div>`;inp.select();}
+   else{A.helped=true;fb.innerHTML='';finish(true);toast('Dieser Schritt wurde dir gezeigt. Schau ihn dir genau an.');}};
+  btn.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});};
+ next();}
+function fillZ(k,v){const e=$('z'+k);if(e){e.textContent=v;e.classList.add('fill');}}
+function afterDivision(){const t=A.t,c=t.ctx;$('switch')&&$('switch').remove();
+ if(c)fillZ(c.kind==='a'?2:1,zv(t,t.r));
+ $('eq').innerHTML=`${fm(t,t.a)} : ${de(t.b)} = <span class="qm">${fm(t,t.r)}</span>`;
+ const fin=()=>{A.phase='done';const others=waysFor(t,S.t).filter(id=>id!==A.way);const ok=!A.helped;if(ok)S.ok++;
+  $('work').insertAdjacentHTML('beforeend',`<div class="fb ${ok?'y':'n'}"><b>${ok?'Richtig!':'Geschafft, mit Hilfe.'}</b> ${ok?'Du hast alles selbst gerechnet.':'Schau dir die grauen Schritte noch einmal an. Beim nächsten Mal klappt es allein.'}</div>
+   <p><b>Probe:</b> ${fm(t,t.r)} · ${de(t.b)} = ${fm(t,t.a)} ✓</p>
+   ${c?`<p><b>Antwortsatz:</b> ${c.sentence}</p>`:''}
+   ${others.length?`<div class="other"><b>So geht es auch:</b><ul>${others.map(id=>`<li><b>${M[id].name}:</b> ${M[id].sum(t)}</li>`).join('')}</ul><p class="small muted">Welcher Weg ist für dich am leichtesten? Den kannst du beim nächsten Mal nehmen.</p></div>`:''}
+   <button type="button" class="btn pri" id="nx" style="justify-self:start">${S.i===SIZE-1?'Zum Ergebnis':'Nächste Aufgabe'}</button>`);
+  $('tools').hidden=true;$('nx').onclick=()=>{S.i++;if(S.i>=SIZE)setEnd();else taskStep();};$('nx').focus({preventScroll:true});};
+ if(c&&c.post.length){$('work').insertAdjacentHTML('beforeend',`<div class="log" id="post"></div>`);runSteps(c.post,$('post'),()=>{fillZ(2,zv(t,c.post[0].ans));fin();});}else fin();}
+function setEnd(){const k=S.t+S.l,c=P.cells[k]||{best:0,runs:0};c.best=Math.max(c.best,S.ok);c.runs++;P.cells[k]=c;store();
+ const pass=S.ok>=PASS,nx=nextCell();
+ $('vRes').className='c-'+S.l;
+ $('vRes').innerHTML=`<div class="card stack"><div class="qhead"><b>${topic(S.t).name}</b>${lvTag(S.l)}</div><div class="big">${S.ok} von ${SIZE}</div>
+  <p>${pass?(S.ok===SIZE?'Alles ohne Hilfe gerechnet. Stark!':'Station geschafft. Weiter so!'):`Noch nicht geschafft. Du brauchst ${PASS} Aufgaben ohne aufgedeckte Schritte. Schau dir die Rechenwege an und versuche es mit neuen Zahlen.`}</p>
+  <div class="row"><button type="button" class="btn ${pass?'sec':'pri'}" id="r1">Nochmal mit neuen Zahlen</button>${pass&&nx?`<button type="button" class="btn pri" id="r2">Nächste Station</button>`:''}${pass?'':`<button type="button" class="btn sec" id="r4">Rechenwege ansehen</button>`}<button type="button" class="btn ghost" id="r3">Zur Übersicht</button></div></div>`;
+ $('r1').onclick=()=>startSet(S.t,S.l);$('r3').onclick=home;if($('r2'))$('r2').onclick=()=>startSet(nx[0],nx[1]);if($('r4'))$('r4').onclick=waysView;show('vRes','home');}
+
+/* ================= Rechenwege (Erklärungen) ================= */
+const EX={zehntel:T(13.8,6),zehnerweise:T(450,100),umkehr:T(42,7),kuerzen:T(9,6),zerlegen:T(9,6),cent:T(7.5,3,1),halbieren:T(72,8),komma:T(210,3.5),komma10:T(13.5,1.5),passt:T(7,0.5),stellen:T(45,100),schriftlich:T(17.4,12,1)};
+const WHY={
+ umkehr:'Teilen ist die Umkehrung vom Malnehmen. Statt „42 : 7 = ?“ fragst du „7 · ? = 42“. Das kennst du aus dem Einmaleins.',
+ kuerzen:'Wenn du beide Zahlen durch dieselbe Zahl teilst, bleibt das Ergebnis gleich – wie beim Kürzen eines Bruchs. So werden die Zahlen kleiner und die Aufgabe leichter.',
+ zerlegen:'Du zerlegst die Zahl in Teile, die du gut teilen kannst, z. B. 138 = 120 + 16 + 2. Dann teilst du jeden Teil einzeln und zählst die Ergebnisse zusammen.',
+ zehntel:'Mit Komma zu teilen ist schwer. In Zehnteln gibt es kein Komma: 13,8 sind 138 Zehntel. Du teilst 138 : 6 = 23 Zehntel. Das sind 2,3.',
+ cent:'Mit Komma zu teilen ist schwer. In Cent gibt es kein Komma: 1 € = 100 ct. Am Ende rechnest du zurück in Euro.',
+ halbieren:'Durch 4 teilen ist dasselbe wie zweimal halbieren. Durch 8 ist dreimal halbieren. Halbieren fällt den meisten leichter.',
+ komma:'Durch eine Kommazahl zu teilen ist schwer. Nimm beide Zahlen mit derselben Zahl mal, bis das Komma weg ist. Das Ergebnis bleibt gleich.',
+ komma10:'Mal 10 macht aus einer Stelle nach dem Komma eine ganze Zahl. Nimm beide Zahlen mal 10 – das Ergebnis bleibt gleich.',
+ passt:'Durch 0,5 teilen fragt: Wie oft passt 0,5 hinein? In 1 passt 0,5 zweimal. Darum ist „durch 0,5“ dasselbe wie „mal 2“.',
+ zehnerweise:'Durch 100 teilen ist dasselbe wie zweimal durch 10 teilen. Durch 1000 ist dreimal durch 10. Jedes Mal rückt das Komma eine Stelle nach links.',
+ stellen:'Durch 10 teilen macht jede Ziffer eine Stelle kleiner: Das Komma rückt eine Stelle nach links. Bei 100 zwei Stellen, bei 1000 drei.',
+ schriftlich:'Du teilst Ziffer für Ziffer von vorne. Was übrig bleibt, wandert als Rest zur nächsten Ziffer. Ist die Zahl zu Ende, setzt du ein Komma und hängst Nullen an.'
+};
+const WATCH={zehntel:'Am Ende zurück: Komma eine Stelle von rechts. 23 Zehntel = 2,3.',
+ umkehr:'Geht nur gut, wenn das Ergebnis im Einmaleins liegt.',kuerzen:'Teile wirklich beide Zahlen durch dieselbe Zahl.',zerlegen:'Wähle den ersten Teil so, dass er glatt durch die Zahl teilbar ist.',
+ cent:'Am Ende zurück in Euro rechnen: Komma zwei Stellen von rechts.',halbieren:'Zähle mit, wie oft du halbierst.',komma:'Beide Zahlen mit derselben Zahl malnehmen!',komma10:'Beide Zahlen mal 10, nicht nur eine.',
+ passt:'Das Ergebnis wird größer als die Zahl, die du teilst.',zehnerweise:'Zähle mit, wie oft du durch 10 teilst.',stellen:'Fehlen Stellen, schreibe Nullen davor: 4,5 : 100 = 0,045.',schriftlich:'Vergiss das Komma nicht, wenn du in die Nachkommastellen kommst.'};
+function workedList(id,t){return `<ol>${M[id].steps(t).map(s=>`<li>${s.w}</li>`).join('')}</ol>`;}
+function methodHelp(id){const t=A&&A.t&&M[id].applies(A.t)?null:null;const ex=EX[id];return `<h3>${M[id].icon} ${M[id].name}</h3><p>${WHY[id]}</p><p class="small"><b>${M[id].good}</b></p><div class="worked"><b>Beispiel: ${fm(ex,ex.a)} : ${de(ex.b)}</b>${workedList(id,ex)}</div><p class="small"><b>Achtung:</b> ${WATCH[id]}</p>`;}
+function waysView(){
+ $('vWays').innerHTML=`<div class="card stack"><h1>Rechenwege beim Teilen</h1><p class="muted">Es gibt viele Wege zum Ergebnis. Probiere sie aus und such dir deine Lieblingswege. Bei jeder Aufgabe zeigt dir die App, welche Wege passen.</p></div>
+ <div class="card stack"><h2>So suchst du den passenden Weg aus</h2><ol style="margin:0;padding-left:20px;display:grid;gap:4px">
+  <li>Hat die Zahl, durch die du teilst, ein Komma? → <b>Komma weg</b> oder <b>Wie oft passt es in 1?</b></li>
+  <li>Teilst du durch 10, 100 oder 1000? → <b>Komma verschieben</b></li>
+  <li>Ist es ein Euro-Betrag mit Komma? → <b>In Cent rechnen</b></li>
+  <li>Hat die Zahl, die du teilst, eine Stelle nach dem Komma (z. B. 13,8 : 6)? → <b>In Zehnteln rechnen</b></li>
+  <li>Sind beide Zahlen durch dieselbe Zahl teilbar? → <b>Beide Zahlen teilen</b></li>
+  <li>Teilst du durch 4, 8 oder 16? → <b>Mehrmals halbieren</b></li>
+  <li>Liegt es im Einmaleins? → <b>Umkehraufgabe</b></li>
+  <li>Sonst: <b>Zerlegen</b> oder <b>Schriftlich teilen</b>. Das klappt immer.</li></ol>
+  <p><b>Am Ende immer die Probe:</b> Ergebnis mal Teiler = Zahl, die du geteilt hast.</p></div>
+ ${Object.keys(M).map(id=>`<div class="card mcard">${methodHelp(id)}</div>`).join('')}`;
+ show('vWays','ways');}
+/* ================= Tipp-Karten ================= */
+const CARDS=[
+ ['Situation','Es geht nicht glatt auf, z. B. 9 : 6','Das Ergebnis ist eine Kommazahl. 9 : 6 = 1 Rest 3. Die 3 ist die Hälfte von 6, also 0,5 dazu: 1,5.'],
+ ['Situation','Beide Zahlen sind gerade, z. B. 18 : 12','Halbiere beide Zahlen: 9 : 6. Teile beide durch 3: 3 : 2 = 1,5. Das Ergebnis bleibt immer gleich.'],
+ ['Situation','Die Zahl hat ein Komma, z. B. 13,8 : 6','Rechne in Zehnteln: 138 : 6 = 23 Zehntel = 2,3. Oder zerlege: 12 : 6 = 2 und 1,8 : 6 = 0,3. Zusammen 2,3.'],
+ ['Situation','Ein Euro-Betrag mit Komma, z. B. 4,20 € : 6','Rechne in Cent: 420 ct : 6 = 70 ct = 0,70 €.'],
+ ['Situation','Die Zahl ist kleiner als der Teiler, z. B. 3 : 4','Das Ergebnis ist kleiner als 1. Die 3 ist drei Viertel von 4: 3 : 4 = 0,75.'],
+ ['Situation','Durch 4 oder 8 teilen, z. B. 72 : 8','Mehrmals halbieren: 72 → 36 → 18 → 9. Bei : 8 dreimal.'],
+ ['Situation','Große Zahl, z. B. 144 : 6','Zerlegen: 144 = 120 + 24. 120 : 6 = 20 und 24 : 6 = 4. Zusammen 24.'],
+ ['Situation','Durch 10, 100, 1000','Das Komma rückt so viele Stellen nach links, wie die Zahl Nullen hat: 45 : 100 = 0,45.'],
+ ['Situation','Durch 0,5 teilen','Durch 0,5 heißt mal 2: 7 : 0,5 = 14. In 1 passt 0,5 zweimal.'],
+ ['Situation','Der Teiler hat ein Komma, z. B. 210 : 3,5','Beide Zahlen mal 2: 420 : 7 = 60. Oder beide mal 10: 2100 : 35 = 60.'],
+ ['Situation','Schriftlich teilen und es bleibt ein Rest','Setze ein Komma ins Ergebnis und hänge eine 0 an: 7 : 4 → 1 Rest 3 → 30 : 4 = 7 Rest 2 → 20 : 4 = 5 → 1,75.'],
+ ['Kontrolle','Ist mein Ergebnis richtig?','Probe mit Malnehmen: 1,5 · 6 = 9 ✓. Passt es nicht, stimmt das Ergebnis nicht.'],
+ ['Kontrolle','Kann das ungefähr stimmen?','Überschlag: 9 : 6 liegt zwischen 1 (6 : 6) und 2 (12 : 6). Also muss etwas zwischen 1 und 2 herauskommen.'],
+ ['Dreisatz','Wann muss ich im Dreisatz teilen?','Proportional: von oben zur 1 teilst du auf beiden Seiten. Antiproportional: Von der 1 zur gesuchten Zahl nimmst du links mal und teilst rechts.'],
+ ['Dreisatz','Geld im Ergebnis','Bei Euro immer zwei Stellen nach dem Komma: 1,5 → 1,50 €.']
+];
+function cardsView(){
+ $('vCards').innerHTML=`<div class="card stack"><h1>Tipp-Karten</h1><p class="muted">Tippe auf eine Karte, um den Tipp zu sehen. Noch einmal tippen dreht sie zurück.</p></div><div class="flips">${CARDS.map((c,i)=>`<button type="button" class="flip" data-i="${i}" aria-pressed="false"><span class="k">${c[0]}</span><span class="t">${c[1]}</span><span class="small muted">Antippen zum Umdrehen</span></button>`).join('')}</div>`;
+ $('vCards').querySelectorAll('.flip').forEach(b=>b.onclick=()=>{const c=CARDS[+b.dataset.i],on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',String(!on));b.classList.toggle('back',!on);b.innerHTML=on?`<span class="k">${c[0]}</span><span class="t">${c[1]}</span><span class="small muted">Antippen zum Umdrehen</span>`:`<span class="k">Tipp</span><span>${c[2]}</span>`;});
+ show('vCards','cards');}
+/* ================= Sichern für IServ ================= */
+function report(){const d=new Date(),pad=n=>String(n).padStart(2,'0'),ds=pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
+ let t='DIVIDIEREN ÜBEN – Stand\n=======================\nName:   '+P.name+'\nKlasse: '+P.kl+'\nDatum:  '+ds+'\n\nStationen (beste Runde von '+SIZE+', ohne aufgedeckte Schritte):\n';
+ TOPICS.forEach(x=>{t+='  '+x.name+': '+LVS.map(l=>LV[l]+' '+((P.cells[x.id+l]||{}).best!=null?P.cells[x.id+l].best:'–')).join(', ')+'\n';});
+ const w=Object.entries(P.ways).sort((a,b)=>b[1]-a[1]);t+='\nGewählte Rechenwege:\n'+(w.length?w.map(([id,n])=>'  '+M[id].name+': '+n+'-mal').join('\n'):'  noch keine')+'\n';
+ const E={komma:'Komma an der falschen Stelle',rest:'Rest als Kommastelle geschrieben (z. B. 9 : 6 = 1,3)',tausch:'Zahlen beim Teilen vertauscht'},e=Object.entries(P.err||{});
+ t+='\nTypische Fehler (von der App erkannt):\n'+(e.length?e.map(([id,n])=>'  '+E[id]+': '+n+'-mal').join('\n'):'  keine')+'\n';
+ if(P.check)t+='\nStart-Check: '+P.check.ok+' von '+P.check.n+' richtig ('+P.check.datum+')\n';
+ return t+'\n#DATEN '+JSON.stringify({app:'mathe7-teilen',v:1,name:P.name,kl:P.kl,datum:ds,stationen:P.cells,wege:P.ways,fehler:P.err,check:P.check})+'\n';}
+function saveBox(el){const top=window.self===window.top;
+ el.innerHTML=`<div class="stack"><div class="fields"><label class="f">Dein Vorname<input id="sN" maxlength="30" value="${String(P.name).replace(/"/g,'&quot;')}" autocomplete="given-name"></label><label class="f">Deine Klasse<input id="sK" maxlength="8" value="${String(P.kl).replace(/"/g,'&quot;')}" placeholder="z. B. 7c"></label></div>
+ <div class="row">${top?'<button type="button" class="btn sec" id="sD">Datei speichern</button>':''}<button type="button" class="btn sec" id="sC">Ergebnis kopieren</button></div><p class="small muted">${top?'Lade die Datei in IServ hoch oder füge den kopierten Text dort ein.':'Füge den kopierten Text in IServ ein.'}</p></div>`;
+ const up=()=>{P.name=$('sN').value.trim();P.kl=$('sK').value.trim();store();return P.name&&P.kl;};
+ $('sN').oninput=up;$('sK').oninput=up;
+ $('sC').onclick=()=>{if(!up()){toast('Trage zuerst Vorname und Klasse ein.');return;}const t=report();const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}a.remove();toast(ok?'Kopiert.':'Kopieren ging nicht. Mach bitte einen Screenshot.');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast('Kopiert. Füge es jetzt in IServ ein.'),fb);else fb();};
+ if(top)$('sD').onclick=()=>{if(!up()){toast('Trage zuerst Vorname und Klasse ein.');return;}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([report()],{type:'text/plain;charset=utf-8'}));a.download=('Dividieren_'+P.kl+'_'+P.name).replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('Gespeichert. Lade die Datei in IServ hoch.');};}
+home();
+</script>
+</body></html>
