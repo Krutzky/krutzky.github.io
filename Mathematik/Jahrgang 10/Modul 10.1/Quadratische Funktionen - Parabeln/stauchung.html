@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stauchung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;600;700&display=swap">
+<style>
+/* Gleiche Bildsprache wie Parabel-Fahrstuhl, Parabel-Kran und Skatepark.
+   Zwei Steuerungen: Form-Regler a (grün) und Fahrstuhl e (blau). Schwerpunkt: Stauchung/Streckung mit Verschiebung in y-Richtung. */
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --surface-2:#F3F5FA; --ink:#0B1442; --ink-soft:#4E5677; --line:#CBD3E1;
+  --navy:#020C45; --navy-ink:#FFFFFF; --accent:#E8892B; --accent-ink:#1B1300; --blue:#1C66C0; --blue-soft:#DCE8F7; --on-blue:#FFFFFF;
+  --green:#138A72; --green-soft:#DCF1EB;
+  --ok:#22865A; --ok-soft:#DDF2E7; --bad:#C8423D; --bad-soft:#F9E1DF; --pro:#6B3FB0; --pro-soft:#ECE4F8;
+  --grid:#E3E8F0; --axis:#4A5068; --norm:#8C96B4; --curve:#E8892B; --target:#C8423D; --ramp:#D9DEE8;
+  --display:#111111; --display-ink:#FFC94D;
+  --f-display:"Lexend","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",Calibri,system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#060B26; --surface:#0E1640; --surface-2:#141D4F; --ink:#EEF1FA; --ink-soft:#A9B1D3; --line:#2B3672;
+  --navy:#020722; --navy-ink:#FFFFFF; --accent:#F3A04F; --accent-ink:#1B1300; --blue:#6FA8F0; --blue-soft:#1A2A63; --on-blue:#06102E;
+  --green:#4CC9AC; --green-soft:#103A33;
+  --ok:#4CC48A; --ok-soft:#123A2C; --bad:#F07A73; --bad-soft:#40181C; --pro:#B89AF0; --pro-soft:#2A1E52;
+  --grid:#1E2858; --axis:#AEB6D8; --norm:#8792C2; --curve:#F3A04F; --target:#F07A73; --ramp:#1F2A5E;
+  --display:#000000; --display-ink:#FFC94D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#060B26; --surface:#0E1640; --surface-2:#141D4F; --ink:#EEF1FA; --ink-soft:#A9B1D3; --line:#2B3672;
+  --navy:#020722; --navy-ink:#FFFFFF; --accent:#F3A04F; --accent-ink:#1B1300; --blue:#6FA8F0; --blue-soft:#1A2A63; --on-blue:#06102E;
+  --green:#4CC9AC; --green-soft:#103A33;
+  --ok:#4CC48A; --ok-soft:#123A2C; --bad:#F07A73; --bad-soft:#40181C; --pro:#B89AF0; --pro-soft:#2A1E52;
+  --grid:#1E2858; --axis:#AEB6D8; --norm:#8792C2; --curve:#F3A04F; --target:#F07A73; --ramp:#1F2A5E;
+  --display:#000000; --display-ink:#FFC94D; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+header{background:var(--navy);color:var(--navy-ink);padding:12px 16px}
+.hwrap{max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;flex-direction:column}
+.brand b{font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:.2px}
+.brand span{font-size:13px;color:#8DB7EE}
+.route{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.stop{display:flex;align-items:center;gap:8px;border:2px solid #34428F;background:transparent;color:#fff;border-radius:999px;padding:5px 12px 5px 6px;font-size:14px;font-weight:700}
+.stop .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#24317A;font-size:13px}
+.stop.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stop.on .n{background:rgba(0,0,0,.18);color:var(--accent-ink)}
+.stop.done .n{background:var(--ok);color:#fff}
+.stop.pro{border-style:dashed;border-color:#8E74D6}
+.stop.pro.on{background:#B89AF0;border-color:#B89AF0;color:#1A0F33;border-style:solid}
+.stop:disabled{opacity:.45;cursor:not-allowed}
+.reset{background:transparent;border:1.5px solid #34428F;color:#B9C6EE;border-radius:999px;padding:5px 10px;font-size:13px}
+
+main{max-width:1360px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.plot{position:sticky;top:env(safe-area-inset-top,0px);padding:10px 10px 6px}
+@media (max-width:860px){.plot{position:static}}
+.term{font-family:var(--f-display);font-weight:600;font-size:clamp(24px,3.6vw,34px);text-align:center;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.term .a{color:var(--green)} .term .d{color:var(--accent)} .term .e{color:var(--blue)}
+canvas{display:block;width:100%;border-radius:10px;touch-action:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;color:var(--ink-soft);padding:4px 0 2px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+h2{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0 0 4px;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:600;font-size:17px;margin:0}
+.eyebrow{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--blue);font-weight:700;margin:0 0 2px}
+.eyebrow.pro{color:var(--pro)}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:12px}
+.muted{color:var(--ink-soft);font-size:15px}
+
+/* Steuerpult */
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ctl:first-of-type{border-top:none}
+.disp{background:var(--display);color:var(--display-ink);font-family:var(--f-mono);border-radius:10px;padding:4px 8px;text-align:center;min-width:84px;box-shadow:inset 0 0 0 3px #333}
+.disp small{display:block;font-size:10px;letter-spacing:1.5px;color:#9a9a9a}
+.disp span{font-size:24px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.ctl.a .disp span{color:#7DF0D2} .ctl.e .disp span{color:#9CC8FF}
+.keys{display:flex;gap:6px}
+.key{width:48px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--surface-2);font-size:18px;font-weight:700}
+.key:active{background:var(--accent);color:var(--accent-ink)}
+input[type=range]{width:100%;height:30px}
+.ctl.a input{accent-color:var(--green)} .ctl.d input{accent-color:var(--accent)} .ctl.e input{accent-color:var(--blue)}
+.ctl .lbl{grid-column:1/-1;font-size:13px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:8px}
+.ctl .lbl #hA{color:var(--green);font-weight:700}
+.locked{font-size:15px;color:var(--ink-soft);background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:6px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+
+/* Tabellen & Eingaben */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 5px;text-align:center}
+thead th{background:var(--blue);color:var(--on-blue);font-weight:700}
+thead th:first-child{background:var(--navy);color:var(--navy-ink)}
+.num{width:3.4em;text-align:center;border:2px solid var(--line);border-radius:8px;padding:5px 2px;background:var(--surface);font-variant-numeric:tabular-nums}
+.num.ok{border-color:var(--ok);background:var(--ok-soft)}
+.num.bad{border-color:var(--bad);background:var(--bad-soft)}
+.sel{font:inherit;border:2px solid var(--line);border-radius:8px;padding:4px;background:var(--surface);max-width:100%}
+.sel.ok{border-color:var(--ok);background:var(--ok-soft)}
+.sel.bad{border-color:var(--bad);background:var(--bad-soft)}
+.spt{white-space:nowrap}
+.btn{border:none;border-radius:999px;padding:10px 18px;font-weight:700;font-size:16px}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.sec{background:var(--surface-2);border:1.5px solid var(--line)}
+.btn.tip{background:transparent;border:1.5px dashed var(--blue);color:var(--blue);padding:7px 14px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.choice{display:flex;flex-direction:column;gap:8px}
+.choice.grid2{display:grid;grid-template-columns:1fr 1fr}
+@media (max-width:420px){.choice.grid2{grid-template-columns:1fr}}
+.opt{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px}
+.opt b{font-family:var(--f-display)}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:none;background:var(--surface);padding:8px 14px;font-weight:700}
+.seg button.sel{background:var(--blue);color:var(--on-blue)}
+.fb{font-weight:700;min-height:1.4em}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.note{border-left:4px solid var(--accent);background:var(--surface-2);padding:10px 12px;border-radius:0 10px 10px 0;font-size:15px}
+.hint{border:1.5px dashed var(--blue);background:var(--blue-soft);border-radius:10px;padding:10px 12px;font-size:15px}
+.win{border:2px solid var(--ok);background:var(--ok-soft);border-radius:12px;padding:12px}
+.guess{border:2px solid var(--pro);background:var(--pro-soft);border-radius:12px;padding:12px}
+.gap ol{padding-left:1.2em;margin:0}
+.gap li{margin-bottom:10px}
+.dots{display:flex;gap:6px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);display:block}
+.dots i.on{background:var(--ok);border-color:var(--ok)}
+.big{font-size:21px;font-weight:700}
+.tf{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.tf .why{grid-column:1/-1;font-size:15px}
+@media (max-width:520px){.tf{grid-template-columns:1fr}}
+textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);color:var(--ink)}
+.ramps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ramps div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px;background:var(--surface-2)}
+.kbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--surface);border-top:2px solid var(--line);box-shadow:0 -4px 16px rgba(2,12,69,.15);padding-block:8px calc(8px + env(safe-area-inset-bottom,0px));padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+.kbar button{min-width:58px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-size:22px;font-weight:700;touch-action:manipulation}
+.kbar button[data-k="/"]{font-size:17px;padding:0 12px}
+.kbar button.ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:16px;padding:0 14px}
+body.kb-on main{padding-bottom:90px}
+.gate{position:fixed;inset:0;z-index:40;background:rgba(2,12,69,.55);display:grid;place-items:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.gbox{width:100%;max-width:440px}
+.gin{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);width:100%}
+.dots.ck i.off{background:var(--bad);border-color:var(--bad)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand"><b>Stauchung</b><span>Der Streckfaktor a und der Fahrstuhl e: y = a · x² + e</span></div>
+    <nav class="route" id="route" aria-label="Stationen"></nav>
+    <button class="reset" id="who" type="button">👤 Name</button>
+    <button class="reset" id="reset" type="button">Neu starten</button>
+  </div>
+</header>
+
+<main>
+  <section class="card plot" aria-label="Koordinatensystem">
+    <div class="term" id="term">y = x²</div>
+    <canvas id="cv" aria-label="Koordinatensystem mit Parabeln"></canvas>
+    <div class="legend"><span><i style="border-color:var(--norm);border-top-style:dashed"></i>Normalparabel</span><span><i style="border-color:var(--curve)"></i>deine Parabel</span><span id="lgT" hidden><i style="border-color:var(--target);border-top-style:dashed"></i>Auftrag</span><span id="lgS" hidden><i style="border-color:var(--green);border-top-style:dashed"></i>Schritt-Hilfe</span></div>
+  </section>
+
+  <aside class="side">
+    <section class="card" id="ctlCard">
+      <p class="eyebrow">Steuerpult</p>
+      <div id="ctlOn">
+        <div class="ctl a" id="rowA">
+          <div class="disp"><small>STRECKFAKTOR a</small><span id="vA">1</span></div>
+          <input type="range" id="sA" min="0" max="119" step="1" value="79" aria-label="Regler für a">
+          <div class="keys"><button class="key" id="aM" type="button" aria-label="a zum nächsten runden Wert verkleinern">−</button><button class="key" id="aP" type="button" aria-label="a zum nächsten runden Wert vergrößern">+</button></div>
+          <div class="lbl"><span>−3 (nach unten offen)</span><span id="hA">wie Normalparabel</span><span>+3 (steil)</span></div>
+        </div>
+        <div class="ctl e" id="rowE">
+          <div class="disp"><small>FAHRSTUHL e</small><span id="vE">0</span></div>
+          <input type="range" id="sE" min="-4" max="6" step="0.5" value="0" aria-label="Regler für e">
+          <div class="keys"><button class="key" id="eM" type="button" aria-label="e um 0,5 verringern">▼</button><button class="key" id="eP" type="button" aria-label="e um 0,5 erhöhen">▲</button></div>
+          <div class="lbl"><span>−4 (unten)</span><span>+6 (oben)</span></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="tNorm" checked> Normalparabel y = x² zum Vergleich zeigen</label>
+        <label class="chk"><input type="checkbox" id="tStep"> Schritt-Hilfe zeigen: 1 nach rechts → a nach oben (bei negativem a nach unten), 2 nach rechts → 4 · a</label>
+      </div>
+      <p class="locked" id="ctlOff" hidden></p>
+    </section>
+    <section class="card stack" id="task"></section>
+  </aside>
+</main>
+<div class="gate" id="gate" hidden><div class="card stack gbox" role="dialog" aria-modal="true" aria-labelledby="gT">
+  <p class="eyebrow">Stauchung</p><h2 id="gT">Wer arbeitet hier?</h2>
+  <p>Gib deinen Vornamen ein. So hat jede und jeder auf demselben iPad einen eigenen Fortschritt.</p>
+  <input id="gName" class="gin" autocomplete="off" maxlength="30" placeholder="Vorname" aria-label="Vorname">
+  <div class="row"><button class="btn pri" type="button" id="gGo">Los geht’s</button><span id="gLast"></span></div>
+  <p class="fb bad" id="gFb"></p>
+</div></div>
+<div class="kbar" id="kbar" hidden role="toolbar" aria-label="Eingabehilfe">
+  <span class="muted">Eingabehilfe:</span>
+  <button type="button" data-k="-" aria-label="Minuszeichen setzen oder entfernen">−</button>
+  <button type="button" data-k="," aria-label="Komma">,</button>
+  <button type="button" data-k="/" aria-label="Bruchstrich">/ Bruch</button>
+  <button type="button" data-k="ok" class="ok">Fertig</button>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var STATIONS=[
+  {key:'s1',name:'Fahrstuhl-Check (e)'},
+  {key:'s2',name:'Beobachten'},
+  {key:'s3',name:'Begründen'},
+  {key:'s4',name:'a und e zusammen'},
+  {key:'s5',name:'Regel finden'},
+  {key:'s6',name:'Training'},
+  {key:'s8',name:'Abschluss-Check'},
+  {key:'s7',name:'Profi-Zusatz',pro:true}
+];
+var A_VALS=(function(){var v=[];for(var i=-60;i<=60;i++)if(i!==0)v.push(Math.round(i*5)/100);return v;})();
+var A_NICE=[-3,-2,-1.5,-1,-0.75,-0.5,-0.25,-0.1,0.1,0.25,0.5,0.75,1,1.5,2,3];
+var A_ONE=A_VALS.indexOf(1);
+var GUESSES=[
+  {k:'A',t:'steiler und schmaler'},
+  {k:'B',t:'flacher und breiter'},
+  {k:'C',t:'0,5 nach oben verschoben'},
+  {k:'D',t:'0,5 nach unten verschoben'},
+  {k:'E',t:'Es passiert nichts.'}
+];
+var GUESS_WHY={A:'Steiler wird die Parabel bei a größer als 1, z. B. bei y = 2x². Bei a = 0,5 werden alle y-Werte halbiert – die Parabel wird flacher.',
+  C:'Nach oben verschiebt die Zahl hinten (e) wie in y = x² + 0,5. Die Zahl vor dem x² wird mit x² multipliziert, der Scheitelpunkt bleibt bei S(0 | 0).',
+  D:'Nach unten verschiebt eine negative Zahl hinten, z. B. y = x² − 0,5. Bei 0,5x² bleibt der Scheitelpunkt bei S(0 | 0).',
+  E:'Es passiert etwas: Alle y-Werte werden halbiert, die Parabel wird flacher und breiter.'};
+var S1_ROWS=[3,-4];
+var S2_ROWS=[0.5,3,0.25,-0.5];
+var FORM3=['gestreckt','gestaucht','weder gestreckt noch gestaucht'];
+var FORM2=['schmaler','breiter','gleich'];
+function form2Of(a){return FORM2[FORM3.indexOf(formOf(a))];}
+function formOf(a){var b=Math.abs(a);return b>1?'gestreckt':(b<1?'gestaucht':'weder gestreckt noch gestaucht');}
+function openOf(a){return a>0?'oben':'unten';}
+var S3_X=[-2,2,4];
+var S3_ROWS=[[0.5,'h'],[0.25,'v'],[-0.25,'n']];
+var S4_TASKS=[{a:0.5,e:2},{a:2,e:-3},{a:-1,e:4},{a:0.25,e:-1},{a:-0.5,e:5},{a:3,e:1},{a:-2,e:6},{a:0.5,e:-4}];
+
+var INIT=null,who='';
+var st={station:0,done:[false,false,false,false,false,false,false,false],a:1,e:0,norm:true,step:false,guess:null,
+  s1:{vals:{},tip:0},
+  s2:{vals:{},tabOk:false,mc:null,mcOk:false},
+  s3:{vals:{},tabOk:false,gap:{},gapOk:false,morph:null},
+  s4:{i:0,hits:0,solved:false,anim:false},
+  s5:{ok:false,text:'',saved:false,reflect:''},
+  s6:{mode:'graph',task:null,hits:0,solved:false,anim:null,by:{graph:0,punkt:0,'null':0}},
+  s8:{set:null,i:0,res:[],best:null,runs:0},
+  s7:{mode:'bogen',i:0,tf:{},solved:{}}};
+
+/* ---------- Speicher (nur Bequemlichkeit) ---------- */
+var KEY='stauchung-v3',KEYN=KEY;
+function normName(n){return n.trim().toLowerCase().replace(/\s+/g,' ');}
+function save(){if(!who)return;try{localStorage.setItem(KEYN,JSON.stringify({station:st.station,done:st.done,guess:st.guess,s1:st.s1,s2:st.s2,s3:st.s3,s4:{i:st.s4.i,hits:st.s4.hits,trapOk:!!st.s4.trapOk},s5:st.s5,h6:st.s6.hits,by6:st.s6.by,s8:{best:st.s8.best,runs:st.s8.runs},s7:{tf:st.s7.tf,solved:st.s7.solved}}));}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem(KEYN)||'null');if(!x)return;
+  st.station=x.station||0;st.done=x.done||st.done;while(st.done.length<8)st.done.push(false);st.guess=x.guess||null;
+  st.s1=x.s1||st.s1;st.s2=x.s2||st.s2;st.s3=x.s3||st.s3;if(x.s4){st.s4.i=x.s4.i||0;st.s4.hits=x.s4.hits||0;st.s4.trapOk=!!x.s4.trapOk;}st.s5=x.s5||st.s5;st.s6.hits=x.h6||0;if(x.by6)st.s6.by=x.by6;if(x.s8){st.s8.best=x.s8.best;st.s8.runs=x.s8.runs||0;}
+  if(x.s7){st.s7.tf=x.s7.tf||{};st.s7.solved=x.s7.solved||{};}}catch(e){}}
+
+/* ---------- Zahlen & Terme ---------- */
+function fmt(v){var r=Math.round(v*100)/100;if(Object.is(r,-0))r=0;var s=Math.abs(r).toString().replace('.',',');return (r<0?'−':'')+s;}
+function parse(str){if(str==null)return NaN;var s=String(str).trim().replace(/[−–—]/g,'-').replace(/,/g,'.').replace(/\s+/g,'');if(s===''||s==='-'||s==='+')return NaN;
+  var m=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);if(m){var dn=Number(m[2]);return dn?Math.round(Number(m[1])/dn*1e9)/1e9:NaN;}return Number(s);}
+function aPart(a,html){if(a===1)return '';if(a===-1)return html?'<span class="a">−</span>':'−';var t=fmt(a);return html?'<span class="a">'+t+'</span>':t;}
+function term(a,e,html){var t='y = '+aPart(a,html)+'x²';if(e)t+=' '+(e>0?'+':'−')+' '+(html?'<span class="e">'+fmt(Math.abs(e))+'</span>':fmt(Math.abs(e)));return t;}
+function f(x,a,e){return a*x*x+(e||0);}
+function pick(arr,not){var v;do{v=arr[Math.floor(Math.random()*arr.length)];}while(arr.length>1&&v===not);return v;}
+
+/* ---------- Zeichnen ---------- */
+var cv=$('cv'),ctx=cv.getContext('2d'),W=0,H=0,PAD=30;
+var X0=-7,X1=7,Y0=-5,Y1=10;
+function col(n){return getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();}
+function resize(){
+  var w=cv.getBoundingClientRect().width||600;
+  var h=Math.max(300,Math.min(w*0.85,window.innerHeight-190));
+  var dpr=window.devicePixelRatio||1;
+  cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);W=w;H=h;draw();
+}
+function sx(x){return PAD+(x-X0)/(X1-X0)*(W-2*PAD);}
+function sy(y){return H-PAD-(y-Y0)/(Y1-Y0)*(H-2*PAD);}
+function font(px,b,it){return (it?'italic ':'')+(b?'bold ':'')+px+'px '+getComputedStyle(document.body).fontFamily;}
+function arrowTo(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();var an=Math.atan2(y2-y1,x2-x1),L=10;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-L*Math.cos(an-.4),y2-L*Math.sin(an-.4));ctx.lineTo(x2-L*Math.cos(an+.4),y2-L*Math.sin(an+.4));ctx.closePath();ctx.fill();}
+function grid(){
+  ctx.fillStyle=col('surface');ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle=col('grid');ctx.lineWidth=1;var x,y;
+  for(x=X0;x<=X1;x++){ctx.beginPath();ctx.moveTo(sx(x),sy(Y0));ctx.lineTo(sx(x),sy(Y1));ctx.stroke();}
+  for(y=Y0;y<=Y1;y++){ctx.beginPath();ctx.moveTo(sx(X0),sy(y));ctx.lineTo(sx(X1),sy(y));ctx.stroke();}
+  var ax=col('axis');ctx.strokeStyle=ax;ctx.fillStyle=ax;ctx.lineWidth=1.8;
+  arrowTo(sx(X0),sy(0),sx(X1)+12,sy(0));arrowTo(sx(0),sy(Y0),sx(0),sy(Y1)-12);
+  ctx.font=font(W<480?11:13);ctx.textAlign='center';ctx.textBaseline='top';
+  for(x=X0;x<=X1;x++){if(x===0)continue;ctx.fillText(fmt(x),sx(x),sy(0)+5);}
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(y=Y0;y<=Y1;y++){if(y===0)continue;ctx.fillText(fmt(y),sx(0)-6,sy(y));}
+  ctx.font=font(16,false,true);ctx.textAlign='left';
+  ctx.fillText('x',sx(X1)+2,sy(0)-14);ctx.fillText('y',sx(0)+9,sy(Y1)-6);
+}
+function clip(){ctx.beginPath();ctx.rect(PAD,PAD-4,W-2*PAD,H-2*PAD+8);ctx.clip();}
+function path(a,e){ctx.beginPath();for(var i=0;i<=500;i++){var x=X0+(X1-X0)*i/500,y=f(x,a,e);y=Math.max(Y0-40,Math.min(Y1+40,y));if(i===0)ctx.moveTo(sx(x),sy(y));else ctx.lineTo(sx(x),sy(y));}}
+function parabola(a,e,color,width,dash){ctx.save();clip();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash||[]);ctx.lineCap='round';path(a,e);ctx.stroke();ctx.restore();}
+function fill(a,e){ctx.save();clip();path(a,e);if(a>0){ctx.lineTo(sx(X1),sy(Y0));ctx.lineTo(sx(X0),sy(Y0));}else{ctx.lineTo(sx(X1),sy(Y1));ctx.lineTo(sx(X0),sy(Y1));}ctx.closePath();ctx.globalAlpha=.55;ctx.fillStyle=col('ramp');ctx.fill();ctx.restore();}
+function dot(x,y,color,r){ctx.beginPath();ctx.arc(sx(x),sy(y),r||7,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=col('surface');ctx.stroke();}
+function label(t,x,y,color,right){ctx.font=font(15,true);ctx.textBaseline='middle';ctx.textAlign=right?'right':'left';var w=ctx.measureText(t).width,px=sx(x)+(right?-14:14),py=sy(y);ctx.fillStyle=col('surface');ctx.globalAlpha=.9;ctx.fillRect(right?px-w-4:px-4,py-11,w+8,22);ctx.globalAlpha=1;ctx.fillStyle=color;ctx.fillText(t,px,py);}
+function curve(a,e){if(a>0)fill(a,e);parabola(a,e,col('curve'),5);if(e>=Y0&&e<=Y1)dot(0,e,col('curve'),6);}
+function norm(){if(st.norm)parabola(1,0,col('norm'),2.5,[9,7]);}
+/* Schritt-Hilfe: vom Scheitelpunkt 1 nach rechts, dann a nach oben (oder unten) */
+function stepHelp(a,e){if(Math.abs(a)<0.01)return;$('lgS').hidden=false;
+  ctx.save();ctx.strokeStyle=col('green');ctx.lineWidth=3;ctx.setLineDash([6,4]);
+  ctx.beginPath();ctx.moveTo(sx(0),sy(e));ctx.lineTo(sx(1),sy(e));ctx.lineTo(sx(1),sy(e+a));ctx.stroke();
+  var two=e+4*a>=Y0&&e+4*a<=Y1;if(two){ctx.beginPath();ctx.moveTo(sx(0),sy(e));ctx.lineTo(sx(2),sy(e));ctx.lineTo(sx(2),sy(e+4*a));ctx.globalAlpha=.45;ctx.stroke();}ctx.restore();
+  label('1',0.5,e-(a>0?0.5:-0.5),col('green'));label((a>0?'+':'')+fmt(a),1,e+a/2,col('green'));
+  if(two&&Math.abs(4*a)>=1)label('4·a = '+(a>0?'+':'')+fmt(4*a),2,e+2*a,col('green'));}
+
+function draw(){
+  if(!W)return;grid();$('lgT').hidden=true;$('lgS').hidden=true;
+  var k=STATIONS[st.station].key;norm();
+  if(k==='s1'){curve(1,st.e);}
+  else if(k==='s4'&&st.s4.cmp){$('lgT').hidden=false;parabola(0.5,4,col('target'),3,[4,8]);curve(0.5,2);label('Mia: y = 0,5x² + 4',2.6,7.6,col('target'));label('richtig: y = 0,5(x² + 4) = 0,5x² + 2',-6.8,3.2,col('curve'));}
+  else if(k==='s2'||k==='s4'||k==='s5'){var e=k==='s2'?0:st.e;curve(st.a,e);if(st.step)stepHelp(st.a,e);}
+  else if(k==='s3'&&st.s3.morph!=null){var m=st.s3.morph;
+    curve(m,0);ctx.save();ctx.strokeStyle=col('green');ctx.lineWidth=3.5;
+    [-3,-2,-1,1,2,3].forEach(function(x){var y0=x*x,y1=m*x*x;ctx.fillStyle=col('green');ctx.strokeStyle=col('green');ctx.lineWidth=3.5;if(y0-y1>0.2)arrowTo(sx(x),sy(y0),sx(x),sy(y1)-2);dot(x,y0,col('norm'),6);dot(x,y1,col('green'),6);});ctx.restore();label('y = '+fmt(Math.round(m*100)/100)+' · x²',3.3,9.2,col('curve'));label('jeder Punkt: '+(m<0.51?'halber':'kleinerer')+' Abstand zur x-Achse',-6.8,-1.2,col('green'));}
+  else if(k==='s3'){
+    if(st.s3.tabOk){parabola(0.5,0,col('green'),4);parabola(0.25,0,col('blue'),4);parabola(-0.25,0,col('pro'),4);label('y = 0,5x²',4.1,8.6,col('green'),true);label('y = 0,25x²',6.6,7.4,col('blue'),true);label('y = −0,25x²',6.6,-3.6,col('pro'),true);}
+    S3_X.forEach(function(x){S3_ROWS.forEach(function(r){var v=parse(st.s3.vals[r[1]+x]);if(!isNaN(v)&&v>=Y0&&v<=Y1)dot(x,v,v===r[0]*x*x?col('ok'):col('bad'),6);});});
+    if(st.s3.gapOk||st.step)stepHelp(0.5,0);}
+  else if(k==='s6'){var s=st.s6,T=s.task;
+    if(T&&s.mode!=='null'){$('lgT').hidden=false;
+      if(s.mode==='graph')parabola(T.a,T.e,col('target'),3,[4,8]);
+      else{dot(0,T.e,col('target'),8);label('S(0 | '+fmt(T.e)+')',0,T.e,col('target'),true);dot(T.px,T.py,col('target'),9);label('P('+fmt(T.px)+' | '+fmt(T.py)+')',T.px,T.py,col('target'),T.px>3);}}
+    if(s.anim){curve(s.anim.a,s.anim.e);if(st.step&&s.mode!=='null')stepHelp(s.anim.a,s.anim.e);if(s.anim.roots&&s.mode==='null'){var n=nullOf(s.anim.a,s.anim.e);if(n===2){var r=Math.sqrt(-s.anim.e/s.anim.a);dot(-r,0,col('ok'),8);dot(r,0,col('ok'),8);}else if(n===1)dot(0,0,col('ok'),8);}}
+    }
+  else if(k==='s8'){var c=st.s8;if(c.set&&c.i<c.set.length){var q=c.set[c.i];
+      if(q.t==='graph'){$('lgT').hidden=false;parabola(q.a,q.e,col('target'),3,[4,8]);}
+      if(c.shown){var A=q.t==='falle'?q.a:q.a,E=q.t==='falle'?q.a*q.c:q.e;if(Math.abs(E)<=9)curve(A,E);if(q.t==='punkt')dot(q.px,q.py,col('target'),8);}}}
+  else if(k==='s7'){var Z=st.s7;if(Z.mode==='bogen'){var B=BOGEN[Z.i];parabola(B.a,B.e,col('curve'),5);dot(0,B.e,col('curve'),6);
+      ctx.save();ctx.strokeStyle=col('axis');ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(sx(X0),sy(0));ctx.lineTo(sx(X1),sy(0));ctx.stroke();ctx.restore();
+      if(Z.solved['b'+Z.i]){var w=Math.sqrt(-B.e/B.a);dot(-w,0,col('ok'),7);dot(w,0,col('ok'),7);}}}
+}
+
+/* ---------- Steuerung ---------- */
+function aIdx(a){var i=A_VALS.indexOf(Math.round(a*100)/100);return i<0?A_ONE:i;}
+function aStep(d){var a=st.a,n=d>0?A_NICE.filter(function(x){return x>a+1e-9;})[0]:A_NICE.filter(function(x){return x<a-1e-9;}).pop();if(n!=null)setA(aIdx(n));}
+function hintA(a){var b=Math.abs(a);return (a<0?'unten offen, ':'')+(b>1?'gestreckt':(b<1?'gestaucht':(a<0?'gleiche Form':'wie Normalparabel')));}
+function setA(i){i=Math.max(0,Math.min(A_VALS.length-1,i));st.a=A_VALS[i];$('sA').value=i;$('vA').textContent=fmt(st.a);$('hA').textContent=hintA(st.a);updateTerm();draw();}
+function setE(v){v=Math.max(-4,Math.min(6,Math.round(v*2)/2));if(Object.is(v,-0))v=0;st.e=v;$('sE').value=v;$('vE').textContent=(v>0?'+':'')+fmt(v);updateTerm();draw();}
+function ctlMode(rows,msg){var on=rows&&rows.length;$('ctlOn').hidden=!on;$('ctlOff').hidden=!!on;if(!on){$('ctlOff').textContent=msg;return;}
+  $('rowA').hidden=rows.indexOf('a')<0;$('rowE').hidden=rows.indexOf('e')<0;}
+function updateTerm(){
+  var k=STATIONS[st.station].key,t=$('term');
+  if(k==='s1')t.innerHTML=term(1,st.e,true);
+  else if(k==='s2')t.innerHTML=term(st.a,0,true);
+  else if(k==='s3')t.innerHTML='y = <span class="a">a</span> · x²';
+  else if(k==='s4'){var T=S4_TASKS[st.s4.i%S4_TASKS.length];t.innerHTML='Bauplan: '+term(T.a,T.e,true);}
+  else if(k==='s6'&&st.s6.mode==='null'){t.innerHTML=st.s6.task?term(st.s6.task.a,st.s6.task.e,true):'';}
+  else if(k==='s6'){var m=st.s6.anim;t.innerHTML=m&&st.s6.showTerm?term(Math.round(m.a*100)/100,Math.round(m.e*100)/100,true):'y = <span class="a">?</span> · x² + <span class="e">?</span>';}
+  else if(k==='s8'){t.innerHTML='Abschluss-Check';}
+  else if(k==='s7'){var Z=st.s7;t.innerHTML=Z.mode==='bogen'?BOGEN[Z.i].name+': '+term(BOGEN[Z.i].a,BOGEN[Z.i].e,true):'Fehler-Detektiv';}
+  else t.innerHTML=term(st.a,st.e,true);
+}
+
+/* ---------- Stationen-Weg ---------- */
+function unlocked(i){return i===0||st.done[i-1];}
+function renderRoute(){
+  var h='';STATIONS.forEach(function(s,i){var cls='stop'+(s.pro?' pro':'')+(i===st.station?' on':'')+(st.done[i]?' done':'');
+    h+='<button type="button" class="'+cls+'" data-i="'+i+'"'+(unlocked(i)?'':' disabled')+'><span class="n">'+(st.done[i]?'✓':(s.pro?'★':(i+1)))+'</span>'+s.name+'</button>';});
+  $('route').innerHTML=h;each('#route .stop',function(b){b.addEventListener('click',function(){go(+b.dataset.i);});});
+}
+function go(i){if(!unlocked(i))return;st.station=i;save();render();window.scrollTo({top:0,behavior:'smooth'});}
+function finish(i){if(!st.done[i]){st.done[i]=true;save();renderRoute();}}
+function nextBtn(i){if(!st.done[i]||i>=STATIONS.length-1)return '';var n=STATIONS[i+1];return '<button class="btn pri" type="button" id="nextSt">'+(n.pro?'Zu den Profi-Zusatzaufgaben ★':'Weiter zu Station '+(i+2)+': '+n.name)+' →</button>';}
+function bindNext(){var b=$('nextSt');if(b)b.addEventListener('click',function(){go(st.station+1);});}
+function tipBox(list,n){var h='';for(var i=0;i<n&&i<list.length;i++)h+='<p class="hint"><b>Tipp '+(i+1)+':</b> '+list[i]+'</p>';return h;}
+function each(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),fn);}
+function dots(n,max){var h='<span class="dots">';for(var i=0;i<max;i++)h+='<i class="'+(i<n?'on':'')+'"></i>';return h+'</span>';}
+function opts(id,list,cur){return '<select class="sel" id="'+id+'"><option value="">…</option>'+list.map(function(o){return '<option value="'+o+'"'+(cur===o?' selected':'')+'>'+o+'</option>';}).join('')+'</select>';}
+function animate(from,to,set,done){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dist=Math.abs(to.a-from.a)*2+Math.abs(to.e-from.e);
+  if(reduce||dist===0){set(to);done();return;}
+  var t0=null,dur=900+dist*120;
+  function step(ts){if(t0===null)t0=ts;var p=Math.min(1,(ts-t0)/dur),q=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    set({a:from.a+(to.a-from.a)*q,e:from.e+(to.e-from.e)*q});if(p<1)requestAnimationFrame(step);else{set(to);done();}}
+  requestAnimationFrame(step);
+}
+
+/* Raten erschweren: Beim ersten Fehlversuch wird nur gezählt, erst danach wird markiert. */
+var TRY={};
+function showMarks(key,marks,wrong){if(!wrong){TRY[key]=0;marks.forEach(function(m){m[0].className=m[0].className.replace(/ (ok|bad)/g,'')+' ok';});return true;}
+  TRY[key]=(TRY[key]||0)+1;var show=TRY[key]>=2;marks.forEach(function(m){m[0].className=m[0].className.replace(/ (ok|bad)/g,'')+(show?(m[1]?' ok':' bad'):'');});return show;}
+
+/* ---------- Station 1: Fahrstuhl-Check (Wiederholung e) ---------- */
+var TIPS1=['Die Zahl hinten verschiebt die Normalparabel nach oben (+) oder unten (−). Der Scheitelpunkt liegt immer auf der y-Achse.','Stelle den Term mit dem Fahrstuhl ein und lies den orangen Punkt ab.'];
+function r1(){
+  ctlMode(['e']);if(st.a!==1)setA(A_ONE);
+  var v=st.s1.vals,rows=S1_ROWS.map(function(e,j){
+    return '<tr><td class="spt">'+term(1,e)+'</td><td class="spt">S( <input class="num" inputmode="decimal" id="s1x'+j+'" value="'+(v[j+'x']||'')+'" aria-label="x-Koordinate"> | <input class="num" inputmode="decimal" id="s1y'+j+'" value="'+(v[j+'y']||'')+'" aria-label="y-Koordinate"> )</td><td><select class="sel" id="s1r'+j+'" aria-label="Richtung"><option value="">…</option><option value="o"'+(v[j+'r']==='o'?' selected':'')+'>oben</option><option value="u"'+(v[j+'r']==='u'?' selected':'')+'>unten</option></select></td></tr>';}).join('');
+  $('task').innerHTML=
+   '<div><p class="eyebrow">Station 1 · Wiederholung</p><h2>Fahrstuhl-Check: Was macht die Zahl hinten?</h2></div>'+
+   '<p class="note">Erinnerung: Bei y = x² + e fährt die Normalparabel <b>nach oben oder unten</b>. Der Scheitelpunkt liegt bei <b>S(0 | e)</b>.</p>'+
+   '<p>Lies ab oder überlege – mit dem <b style="color:var(--blue)">Fahrstuhl e</b> kannst du prüfen.</p>'+
+   '<div class="tw"><table><thead><tr><th>Term</th><th>Scheitelpunkt</th><th>Richtung</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+   '<div class="row"><button class="btn pri" type="button" id="c1">Prüfen</button><button class="btn tip" type="button" id="t1"'+(st.s1.tip>=2?' hidden':'')+'>Tipp anzeigen</button></div>'+
+   '<p class="fb" id="fb1"></p><div class="stack">'+tipBox(TIPS1,st.s1.tip)+'</div>'+
+   (st.done[0]?'<p class="win">Fahrstuhl-Check bestanden! Jetzt kommt der <b>Form-Regler a</b> dazu: die Zahl <b>vor</b> dem x².</p>':'')+
+   '<div class="row">'+nextBtn(0)+'</div>';
+  S1_ROWS.forEach(function(e,j){['x','y'].forEach(function(c){var el=$('s1'+c+j);if(st.done[0])el.className='num ok';el.addEventListener('input',function(){st.s1.vals[j+c]=this.value;this.className='num';save();});});
+    var r=$('s1r'+j);if(st.done[0])r.className='sel ok';r.addEventListener('change',function(){st.s1.vals[j+'r']=this.value;this.className='sel';save();});});
+  $('t1').addEventListener('click',function(){st.s1.tip++;save();r1();});
+  $('c1').addEventListener('click',function(){var wrong=0,empty=0,swap=false;
+    S1_ROWS.forEach(function(e,j){var ix=$('s1x'+j),iy=$('s1y'+j),ir=$('s1r'+j),vx=parse(ix.value),vy=parse(iy.value),r=ir.value;
+      if(isNaN(vx)||isNaN(vy)||!r){empty++;return;}
+      var rok=r===(e>0?'o':'u');ix.className='num '+(vx===0?'ok':'bad');iy.className='num '+(vy===e?'ok':'bad');ir.className='sel '+(rok?'ok':'bad');
+      if(vx===e&&vy===0)swap=true;if(vx!==0||vy!==e||!rok)wrong++;});
+    var fb=$('fb1');
+    if(empty){fb.className='fb bad';fb.textContent='Es fehlen noch Angaben in '+empty+' Zeile'+(empty>1?'n':'')+'.';return;}
+    if(wrong){fb.className='fb bad';fb.textContent=swap?'x und y vertauscht! Der Scheitelpunkt liegt auf der y-Achse, also ist x = 0.':'Noch nicht ganz. Prüfe mit dem Fahrstuhl.';return;}
+    finish(0);r1();});
+  bindNext();
+}
+
+/* ---------- Station 2: Vermutung + Beobachten (a) ---------- */
+function r2(){
+  ctlMode(['a']);if(st.e!==0)setE(0);
+  var s=st.s2,v=s.vals;
+  var g='<div class="guess stack"><p class="eyebrow pro">Deine Vermutung</p><p>Was macht die <b>0,5</b> in <b>y = 0,5x²</b>? Die Parabel wird …</p><div class="choice grid2" id="gs">'+
+    GUESSES.map(function(o){return '<button type="button" class="opt'+(st.guess===o.k?' sel':'')+'" data-k="'+o.k+'"><b>'+o.k+'</b> &nbsp;'+o.t+'</button>';}).join('')+
+    '</div><p class="muted">'+(st.guess?'Gespeichert. In Station 5 erfährst du, ob sie stimmt.':'Hier gibt es noch kein richtig oder falsch.')+'</p></div>';
+  var rows=S2_ROWS.map(function(a,j){return '<tr><td class="spt">'+term(a,0)+'</td><td>'+opts('o2'+j,['oben','unten'],v['o'+j])+'</td><td>'+opts('f2'+j,FORM2,v['f'+j])+'</td></tr>';}).join('');
+  var mc=['S(0 | 0)','S(0 | a)','S(a | 0)'];
+  $('task').innerHTML=g+
+   '<div><p class="eyebrow">Station 2 · Beobachten</p><h2>Der Form-Regler a</h2></div>'+
+   '<p>Stelle jeden Term mit dem <b style="color:var(--green)">Form-Regler a</b> ein. Ist die Parabel schmaler oder breiter als die gestrichelte?</p><p class="muted">Probier ruhig auch eigene Werte aus, z. B. 0,1 · 1,5 · −0,75. Was passiert, wenn a ganz nah an 0 kommt?</p>'+
+   '<div class="tw"><table><thead><tr><th>Term</th><th>offen nach</th><th>Form</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+   '<div class="row"><button class="btn pri" type="button" id="c2">Prüfen</button></div><p class="fb" id="fb2"></p>'+
+   (s.tabOk?'<p class="note" style="border-left-color:var(--green)"><b>Fachbegriffe:</b> a heißt <b>Streckfaktor</b>. Schmaler heißt <b>gestreckt</b>, breiter heißt <b>gestaucht</b>. Warum das so heißt, erfährst du in Station 3.</p>':'')+
+   (s.tabOk?'<div class="stack"><p><b>Wo liegt der Scheitelpunkt von y = a · x²?</b></p><div class="choice grid2" id="mc2">'+
+     mc.map(function(m,i){return '<button type="button" class="opt'+(s.mc===i?(i===0?' ok':' bad'):'')+'" data-i="'+i+'">'+m+'</button>';}).join('')+'</div><p class="fb" id="fb2m"></p></div>':'')+
+   '<div class="row">'+nextBtn(1)+'</div>';
+  each('#gs .opt',function(b){b.addEventListener('click',function(){st.guess=b.dataset.k;save();r2();});});
+  S2_ROWS.forEach(function(a,j){['o','f'].forEach(function(c){var el=$(c+'2'+j);if(s.tabOk)el.className='sel ok';el.addEventListener('change',function(){v[c+j]=this.value;this.className='sel';save();});});});
+  $('c2').addEventListener('click',function(){var wrong=0,empty=0,wo=false,marks=[];
+    S2_ROWS.forEach(function(a,j){var o=$('o2'+j),fo=$('f2'+j);if(!o.value||!fo.value){empty++;return;}
+      var ok1=o.value===openOf(a),ok2=fo.value===form2Of(a);marks.push([o,ok1],[fo,ok2]);if(!ok1)wo=true;if(!ok1||!ok2)wrong++;});
+    var fb=$('fb2');if(empty){fb.className='fb bad';fb.textContent='Es fehlen noch Angaben in '+empty+' Zeile'+(empty>1?'n':'')+'.';return;}
+    var shown=showMarks('s2',marks,wrong);
+    if(wrong){fb.className='fb bad';fb.textContent=wrong+' Zeile'+(wrong>1?'n stimmen':' stimmt')+' noch nicht. '+(shown?(wo?'Schau auf das Vorzeichen von a: Ist es negativ, ist die Parabel nach unten geöffnet.':'Stelle den Term ein: schmaler oder breiter als die gestrichelte?'):'Prüfe jede Zeile mit dem Regler. Beim nächsten Mal markiere ich die Fehler.');return;}
+    s.tabOk=true;save();r2();});
+  if(s.tabOk){each('#mc2 .opt',function(b){b.addEventListener('click',function(){var i=+b.dataset.i;s.mc=i;
+      if(i===0){s.mcOk=true;finish(1);save();r2();}
+      else{save();each('#mc2 .opt',function(x){x.className='opt'+(+x.dataset.i===i?' bad':'');});$('fb2m').className='fb bad';$('fb2m').textContent='Beobachte den orangen Punkt, während du a änderst. Bewegt er sich?';}});});
+    if(s.mcOk){$('fb2m').className='fb ok';$('fb2m').textContent='Genau: a ändert nur die Form, der Scheitelpunkt bleibt bei S(0 | 0).';}}
+  bindNext();
+}
+
+/* ---------- Station 3: Begründen (Wertetabelle + Schritt-Muster) ---------- */
+var GAP3=[
+  {id:'g1',pre:'Bei y = 0,5x² ist jeder y-Wert ',post:' wie bei y = x².',opts:['doppelt so groß','halb so groß','um 0,5 kleiner'],ans:1},
+  {id:'g2',pre:'Bei y = 0,25x² ist jeder y-Wert ',post:' wie bei y = x².',opts:['ein Viertel so groß','viermal so groß','um 0,25 kleiner'],ans:0},
+  {id:'g3',pre:'Deshalb sind beide Parabeln ',post:'.',opts:['flacher und breiter (gestaucht)','steiler und schmaler (gestreckt)','nach unten verschoben'],ans:0},
+  {id:'g4',pre:'Bei y = −0,25x² haben alle y-Werte ',post:' wie bei y = 0,25x².',opts:['das umgekehrte Vorzeichen','den doppelten Wert','den gleichen Wert'],ans:0},
+  {id:'g6',pre:'Die Parabel y = −0,25x² ist deshalb ',post:'.',opts:['an der x-Achse gespiegelt (nach unten geöffnet) und gestaucht','nach unten verschoben','gestreckt'],ans:0},
+  {id:'g7',pre:'Bei y = 0,5x² hat jeder Punkt nur noch den halben Abstand zur x-Achse. Gestaucht heißt also: Die Parabel wird ',post:' zusammengedrückt.',opts:['in y-Richtung (zur x-Achse hin)','in x-Richtung (zur y-Achse hin)','nach unten verschoben und'],ans:0},
+  {id:'g5',pre:'Geht man vom Scheitelpunkt 1 Schritt nach rechts, ändert sich der y-Wert genau um ',post:' (bei negativem a geht es nach unten).',opts:['a','1','x'],ans:0}
+];
+function r3(){
+  ctlMode(null,'Hier rechnest du. Die Punkte, die du einträgst, erscheinen im Koordinatensystem.');
+  var s=st.s3;
+  var head='<tr><th>x</th>'+S3_X.map(function(x){return '<th>'+fmt(x)+'</th>';}).join('')+'</tr>';
+  var rN='<tr><td class="spt"><b>y = x²</b></td>'+S3_X.map(function(x){return '<td>'+fmt(x*x)+'</td>';}).join('')+'</tr>';
+  var rowsHtml=S3_ROWS.map(function(r){return rowIn(r[0],r[1]);}).join('');
+  function rowIn(a,key){return '<tr><td class="spt"><b>'+term(a,0)+'</b></td>'+S3_X.map(function(x){return '<td><input class="num" inputmode="decimal" id="t3'+key+(x<0?'m'+(-x):x)+'" value="'+(s.vals[key+x]||'')+'" aria-label="y-Wert"></td>';}).join('')+'</tr>';}
+  $('task').innerHTML=
+   '<div><p class="eyebrow">Station 3 · Begründen</p><h2>Warum wird die Parabel flacher – und was macht das Minus?</h2></div>'+
+   '<p>Berechne die y-Werte. Richtige Werte erscheinen als grüne Punkte.</p>'+
+   '<div class="tw"><table><thead>'+head+'</thead><tbody>'+rN+rowsHtml+'</tbody></table></div>'+
+   '<div class="row"><button class="btn pri" type="button" id="c3">Prüfen</button></div><p class="fb" id="fb3"></p>'+
+   (s.tabOk?'<div class="stack note" style="border-left-color:var(--blue)"><p><b>Warum heißt es „gestaucht“, obwohl die Parabel breiter aussieht?</b> Schau zu, was mit den Punkten passiert:</p><div class="row"><button class="btn sec" type="button" id="morph">'+(st.s3.morph!=null?'↺ Noch einmal abspielen':'▶ Stauchung abspielen')+'</button>'+(st.s3.morph!=null?'<button class="btn sec" type="button" id="morphOff">Zurück zur Tabelle</button>':'')+'</div>'+(st.s3.morph!=null?'<p>Jeder Punkt der Normalparabel rückt <b>senkrecht zur x-Achse hin</b> – auf den halben Abstand. Die Parabel wird also <b>in y-Richtung gestaucht</b>. Weil sie dadurch langsamer ansteigt, <b>wirkt</b> sie breiter.</p>':'')+'</div>':'')+
+   (s.tabOk?'<div class="gap stack note" style="border-left-color:var(--green)"><p><b>Was fällt dir auf?</b></p><ol>'+GAP3.map(function(q){return '<li>'+q.pre+'<select class="sel" id="'+q.id+'" aria-label="Lücke"><option value="">…</option>'+q.opts.map(function(o,j){return '<option value="'+j+'"'+(s.gap[q.id]===String(j)?' selected':'')+'>'+o+'</option>';}).join('')+'</select>'+q.post+'</li>';}).join('')+'</ol>'+
+     '<div class="row"><button class="btn sec" type="button" id="c3g">Prüfen</button><span class="fb" id="fb3g"></span></div></div>':'')+
+   (s.gapOk?'<p class="win">Die Zahl a <b>multipliziert</b> jeden y-Wert. Liegt a zwischen 0 und 1, werden alle Werte kleiner – die Parabel wird <b>gestaucht</b>: flacher und breiter. Das grüne Schritt-Muster zeigt es: 1 nach rechts, nur <b>0,5</b> nach oben (bei der Normalparabel wäre es 1). Ist a <b>negativ</b>, kehrt sich jedes Vorzeichen um: Die Parabel wird <b>an der x-Achse gespiegelt</b> und ist nach unten geöffnet.</p>':'')+
+   '<div class="row">'+nextBtn(2)+'</div>';
+  if($('morph'))$('morph').addEventListener('click',function(){animate({a:1,e:0},{a:0.5,e:0},function(v){st.s3.morph=v.a;draw();},function(){r3();});st.s3.morph=1;});
+  if($('morphOff'))$('morphOff').addEventListener('click',function(){st.s3.morph=null;r3();draw();});
+  S3_X.forEach(function(x){['h','v','n'].forEach(function(k){var el=$('t3'+k+(x<0?'m'+(-x):x));if(s.tabOk)el.className='num ok';el.addEventListener('input',function(){s.vals[k+x]=this.value;this.className='num';save();draw();});});});
+  $('c3').addEventListener('click',function(){var wrong=0,empty=0;
+    S3_X.forEach(function(x){S3_ROWS.forEach(function(r){var el=$('t3'+r[1]+(x<0?'m'+(-x):x)),v=parse(el.value);if(isNaN(v)){empty++;return;}var ok=v===r[0]*x*x;el.className='num '+(ok?'ok':'bad');if(!ok)wrong++;});});
+    var fb=$('fb3');if(empty){fb.className='fb bad';fb.textContent='Es fehlen noch '+empty+' Werte.';return;}
+    if(wrong){fb.className='fb bad';fb.textContent='Erst quadrieren, dann mit a malnehmen. Beispiel mit x = 3: 3² = 9 → 0,5 · 9 = 4,5. Und −0,25 · 9 = −2,25.';draw();return;}
+    s.tabOk=true;save();r3();draw();});
+  if(s.tabOk){GAP3.forEach(function(q){$(q.id).addEventListener('change',function(){s.gap[q.id]=this.value;this.className='sel';save();});if(s.gapOk)$(q.id).className='sel ok';});
+    $('c3g').addEventListener('click',function(){st.s3.morph=null;var wrong=0,empty=0,marks=[];GAP3.forEach(function(q){var x=$(q.id);if(x.value===''){empty++;return;}var ok=+x.value===q.ans;marks.push([x,ok]);if(!ok)wrong++;});
+      var fb=$('fb3g');if(empty){fb.className='fb bad';fb.textContent='Es sind noch Lücken offen.';return;}
+      var shown=showMarks('s3',marks,wrong);
+      if(wrong){fb.className='fb bad';fb.textContent=wrong+' Lücke'+(wrong>1?'n stimmen':' stimmt')+' noch nicht. Vergleiche die Zeilen der Tabelle: 16 → 8 → 4. Was passiert mit den Werten?'+(shown?'':' Beim nächsten Prüfen markiere ich die falschen Lücken.');return;}
+      s.gapOk=true;finish(2);save();r3();draw();});}
+  bindNext();draw();
+}
+
+/* ---------- Station 4: a und e zusammen ---------- */
+var TIPS4=['Der Scheitelpunkt hängt nur von e ab: S(0 | e). Der Streckfaktor a verändert ihn nicht.','Vorzeichen des Streckfaktors a → Öffnung. a ohne Vorzeichen größer als 1 → gestreckt, kleiner als 1 → gestaucht.'];
+function r4(){
+  var s=st.s4,T=S4_TASKS[s.i%S4_TASKS.length],NEED=3;
+  if(s.solved||s.tries)ctlMode(['a','e']);else{ctlMode(null,'Erst überlegen! Nach dem Bauen kannst du mit den Reglern nachprüfen.');if(st.a!==1||st.e!==0){setA(A_ONE);setE(0);}}
+  $('task').innerHTML=
+   '<div><p class="eyebrow">Station 4 · a und e zusammen</p><h2>Streckfaktor und Fahrstuhl kombiniert</h2></div>'+
+   '<p>Oben steht ein Bauplan mit <b style="color:var(--green)">a</b> und <b style="color:var(--blue)">e</b>. Überlege zuerst: Wo liegt der Scheitelpunkt, wohin ist die Parabel geöffnet, und wie sieht sie aus? <b>Ein Treffer zählt nur, wenn der erste Versuch stimmt.</b></p>'+
+   '<p class="row big">S( <input class="num" id="sx" inputmode="decimal" aria-label="x-Koordinate"> | <input class="num" id="sy" inputmode="decimal" aria-label="y-Koordinate"> )</p>'+
+   '<p class="row">Die Parabel ist nach '+opts('op',['oben','unten'])+' geöffnet und '+opts('fo',FORM3)+'.</p>'+
+   '<p class="row">Sie entsteht aus der Parabel '+term(T.a,0)+', indem man diese um '+fmt(Math.abs(T.e))+' nach '+opts('ri',['oben','unten'])+' verschiebt.</p>'+
+   '<div class="row"><button class="btn pri" type="button" id="go">Parabel bauen</button><button class="btn tip" type="button" id="tp">Tipp</button></div>'+
+   '<div id="tips"></div><p class="fb" id="fb"></p><div id="more"></div>'+
+   '<div class="row"><span class="muted">Geschafft:</span><span id="dt">'+dots(Math.min(s.hits,NEED),NEED)+'</span></div>'+
+   '<div id="trapBox">'+(s.hits>=NEED?trapHTML():'')+'</div>'+
+   '<div class="row">'+nextBtn(3)+'</div>';
+  var tn=0;$('tp').addEventListener('click',function(){if(tn<TIPS4.length){$('tips').innerHTML+='<p class="hint"><b>Tipp '+(tn+1)+':</b> '+TIPS4[tn]+'</p>';tn++;}});
+  if(s.hits>=NEED)bindTrap();
+  $('go').addEventListener('click',function(){
+    var fb=$('fb'),x=parse($('sx').value),y=parse($('sy').value),op=$('op').value,fo=$('fo').value,ri=$('ri').value;
+    if(isNaN(x)||isNaN(y)||!op||!fo||!ri){fb.className='fb bad';fb.textContent='Fülle zuerst alles aus.';return;}
+    var okX=x===0,okY=y===T.e,okO=op===openOf(T.a),okF=fo===formOf(T.a),okR=ri===(T.e>0?'oben':'unten');
+    $('sx').className='num '+(okX?'ok':'bad');$('sy').className='num '+(okY?'ok':'bad');$('op').className='sel '+(okO?'ok':'bad');$('fo').className='sel '+(okF?'ok':'bad');$('ri').className='sel '+(okR?'ok':'bad');
+    s.tries=(s.tries||0)+1;var first=s.tries===1;
+    $('go').disabled=true;fb.className='fb';fb.textContent='Die Parabel wird gebaut …';
+    animate({a:st.a,e:st.e},T,function(v){st.a=v.a;st.e=v.e;updateTerm();draw();},function(){
+      setA(aIdx(T.a));setE(T.e);$('go').disabled=false;ctlMode(['a','e']);
+      if(okX&&okY&&okO&&okF&&okR){if(!s.solved&&first)s.hits++;s.solved=true;$('dt').innerHTML=dots(Math.min(s.hits,NEED),NEED);var newTrap=s.hits>=NEED&&!$('trap');save();
+        fb.className='fb ok';fb.textContent='Richtig! S(0 | '+fmt(T.e)+'), nach '+openOf(T.a)+' geöffnet, '+formOf(T.a)+'.'+(first?'':' Das zählt aber nicht als Treffer, weil es erst im '+s.tries+'. Versuch geklappt hat. Weiter zum nächsten Bauplan!');
+        $('more').innerHTML='<div class="row"><button class="btn sec" type="button" id="nx">Nächster Bauplan →</button></div>';
+        $('nx').addEventListener('click',function(){s.i++;s.solved=false;s.tries=0;save();r4();updateTerm();draw();});
+        if(newTrap){$('trapBox').innerHTML=trapHTML();bindTrap();}
+      } else {var t=[];
+        if(!okX||!okY)t.push(x===T.e&&y===0?'x und y vertauscht!':(y===T.a?'Die Zahl a verschiebt nicht! Der Scheitelpunkt hängt nur von e ab.':'Scheitelpunkt: S(0 | e) – schau auf die Zahl hinten.'));
+        if(!okO)t.push('Öffnung: Schau auf das Vorzeichen von a.');
+        if(!okF)t.push('Form: Ist a ohne Vorzeichen größer oder kleiner als 1?');
+        if(!okR)t.push('Verschiebung: Plus hinten → oben, Minus hinten → unten.');
+        fb.className='fb bad';fb.textContent=t.join(' ');}
+    });
+  });
+  bindNext();updateTerm();draw();
+}
+
+/* ---------- Station 4b: Die Klammer-Falle a(x² + e) ---------- */
+var TRAP=[{a:0.5,c:4},{a:2,c:-1},{a:-0.5,c:6}];
+function trapHTML(){var s=st.s4,done=!!s.trapOk;
+  return '<div class="guess stack" id="trap"><p class="eyebrow pro">Achtung Falle!</p>'+
+   '<p>Mia sagt: „<b>y = 0,5(x² + 4)</b> ist doch dasselbe wie <b>y = 0,5x² + 4</b>.“ Stimmt das? Multipliziere die Klammer aus und bestimme den Scheitelpunkt. Trage die Zahl hinten <b>mit Vorzeichen</b> ein, z. B. +3 oder −3.</p>'+
+   TRAP.map(function(t,i){var c=t.c;return '<p class="row"><span class="spt">y = '+aPart(t.a)+'(x² '+(c<0?'−':'+')+' '+fmt(Math.abs(c))+')</span> = '+aPart(t.a)+'x² <input class="num" id="tr'+i+'" inputmode="decimal" aria-label="Zahl hinten mit Vorzeichen"'+(done?' value="'+(t.a*c>0?'+':'')+fmt(t.a*c)+'"':'')+'> &nbsp; S(0 | <input class="num" id="ts'+i+'" inputmode="decimal" aria-label="y-Koordinate"'+(done?' value="'+fmt(t.a*c)+'"':'')+'> )</p>';}).join('')+
+   '<p class="row">Mia hat '+opts('mia',['Recht','nicht Recht'],done?'nicht Recht':undefined)+', denn der Streckfaktor wird '+opts('mia2',['nur mit x² malgenommen','auch mit der Zahl in der Klammer malgenommen'],done?'auch mit der Zahl in der Klammer malgenommen':undefined)+'.</p>'+
+   '<div class="row"><button class="btn pri" type="button" id="trGo">Prüfen</button>'+(done?'<button class="btn sec" type="button" id="trCmp">'+(s.cmp?'Vergleich ausblenden':'Vergleich im Graphen zeigen')+'</button>':'')+'<span class="fb'+(done?' ok':'')+'" id="trFb">'+(done?'Falle erkannt! Station geschafft.':'')+'</span></div></div>';}
+function bindTrap(){var b=$('trGo');if(!b)return;
+  if($('trCmp'))$('trCmp').addEventListener('click',function(){st.s4.cmp=!st.s4.cmp;this.textContent=st.s4.cmp?'Vergleich ausblenden':'Vergleich im Graphen zeigen';draw();});
+  b.addEventListener('click',function(){var ok=true,fb=$('trFb');
+    TRAP.forEach(function(t,i){var v=t.a*t.c,a1=parse($('tr'+i).value),a2=parse($('ts'+i).value),o1=a1===v,o2=a2===v;$('tr'+i).className='num '+(o1?'ok':'bad');$('ts'+i).className='num '+(o2?'ok':'bad');if(!o1||!o2)ok=false;});
+    var m1=$('mia').value==='nicht Recht',m2=$('mia2').value==='auch mit der Zahl in der Klammer malgenommen';$('mia').className='sel '+(m1?'ok':'bad');$('mia2').className='sel '+(m2?'ok':'bad');
+    if(!ok||!m1||!m2){fb.className='fb bad';fb.textContent='Multipliziere jedes Glied in der Klammer mit dem Faktor davor: 0,5 · x² und 0,5 · 4. Achte auf das Vorzeichen.';return;}
+    st.s4.trapOk=true;st.s4.cmp=true;finish(3);save();draw();var tb=$('trapBox');tb.innerHTML=trapHTML();bindTrap();fb=$('trFb');fb.className='fb ok';fb.textContent='Falle erkannt! y = 0,5(x² + 4) = 0,5x² + 2 hat S(0 | 2), nicht S(0 | 4).';
+    if(!$('nextSt')){var w=document.createElement('div');w.className='row';w.innerHTML=nextBtn(3);$('task').appendChild(w);bindNext();}});}
+
+/* ---------- Station 5: Regel finden + Vermutung prüfen ---------- */
+var GAPS=[
+  {pre:'Der Streckfaktor a bestimmt ',post:'.',opts:['die Form und die Öffnung','die Verschiebung nach oben','den Scheitelpunkt'],ans:0},
+  {pre:'Ist a ohne Vorzeichen kleiner als 1 (z. B. 0,5 oder −0,5), ist die Parabel ',post:'.',opts:['gestreckt: steiler und schmaler','gestaucht: flacher und breiter','nach unten geöffnet'],ans:1},
+  {pre:'Ist a ohne Vorzeichen größer als 1 (z. B. 2 oder −2), ist die Parabel ',post:'.',opts:['gestreckt: steiler und schmaler','gestaucht: flacher und breiter','nach unten geöffnet'],ans:0},
+  {pre:'Ist a negativ, ist die Parabel ',post:'.',opts:['nach oben verschoben','an der x-Achse gespiegelt (nach unten geöffnet)','gestreckt'],ans:1},
+  {pre:'Die Zahl e verschiebt die Parabel ',post:'.',opts:['nach links oder rechts','nach oben oder unten','gar nicht'],ans:1},
+  {pre:'Der Scheitelpunkt liegt bei ',post:'.',opts:['S(0 | e)','S(0 | a)','S(a | e)'],ans:0},
+  {pre:'Haben a und e verschiedene Vorzeichen, hat die Parabel ',post:'.',opts:['zwei Nullstellen','keine Nullstelle','genau eine Nullstelle'],ans:0},
+  {pre:'Haben a und e das gleiche Vorzeichen, hat die Parabel ',post:'.',opts:['zwei Nullstellen','keine Nullstelle','genau eine Nullstelle'],ans:1},
+  {pre:'Ist e = 0, hat die Parabel ',post:' – den Scheitelpunkt S(0 | 0).',opts:['zwei Nullstellen','keine Nullstelle','genau eine Nullstelle'],ans:2}
+];
+function r5(){
+  ctlMode(['a','e']);
+  var g=GUESSES.filter(function(o){return o.k===st.guess;})[0],refl='';
+  if(st.s5.saved){
+    refl='<div class="guess stack"><p class="eyebrow pro">Zurück zu deiner Vermutung</p>'+
+     (g?'<p>Du hast vermutet: <b>'+g.k+' &nbsp;'+g.t+'</b></p>'+(g.k==='B'?'<p class="fb ok">Deine Vermutung stimmt! Bei y = 0,5x² werden alle y-Werte halbiert – die Parabel wird flacher und breiter.</p>':'<p class="fb bad">Deine Vermutung stimmt nicht. Richtig ist B. '+GUESS_WHY[g.k]+'</p>'):'<p>Du hast keine Vermutung gewählt. Richtig ist <b>B: Die Parabel wird flacher und breiter.</b></p>')+
+     '<p>Erkläre in einem Satz, warum B richtig ist:</p><textarea id="refl" rows="3" placeholder="B ist richtig, weil …">'+(st.s5.reflect||'').replace(/</g,'&lt;')+'</textarea></div>';
+  }
+  $('task').innerHTML=
+   '<div><p class="eyebrow">Station 5 · Regel finden</p><h2>Deine Regel für den Streckfaktor a und e</h2></div>'+
+   '<p>Wähle die passenden Satzteile. Mit Form-Regler und Fahrstuhl kannst du nachprüfen.</p>'+
+   '<div class="gap"><ol>'+GAPS.map(function(q,i){return '<li>'+q.pre+'<select class="sel" id="q'+i+'" aria-label="Lücke '+(i+1)+'"><option value="">…</option>'+q.opts.map(function(o,j){return '<option value="'+j+'">'+o+'</option>';}).join('')+'</select>'+q.post+'</li>';}).join('')+'</ol></div>'+
+   '<div class="row"><button class="btn pri" type="button" id="c5">Prüfen</button><span class="fb" id="fb5"></span></div>'+
+   (st.s5.ok?'<div class="stack note" style="border-left-color:var(--ok)"><p><b>Jetzt du!</b> Schreib deine Regel <b>in ganzen Sätzen</b>. Benutze das Wort <b>Streckfaktor</b> und mindestens zwei dieser Wörter: <i>gestaucht, gestreckt, flacher, steiler, negativ, gespiegelt, oben, unten, Scheitelpunkt</i>.</p>'+
+     '<textarea id="own" rows="4" placeholder="Wenn der Streckfaktor a ohne Vorzeichen kleiner als 1 ist, …">'+(st.s5.text||'').replace(/</g,'&lt;')+'</textarea>'+
+     '<div class="row"><button class="btn pri" type="button" id="sv5">Regel speichern</button><span class="fb" id="fb5b"></span></div></div>':'')+
+   (st.s5.saved?'<div class="win"><p class="eyebrow" style="color:var(--ok)">Deine Regel</p><p id="ruleOut"></p><p class="muted" style="margin-top:6px">Übertrage sie mit einer Skizze in dein Heft.</p></div>':'')+
+   refl+'<div class="row">'+nextBtn(4)+'</div>';
+  if(st.s5.ok)GAPS.forEach(function(q,i){$('q'+i).value=String(q.ans);$('q'+i).className='sel ok';});
+  GAPS.forEach(function(q,i){$('q'+i).addEventListener('change',function(){this.className='sel';});});
+  $('c5').addEventListener('click',function(){var wrong=0,empty=0,marks=[];
+    GAPS.forEach(function(q,i){var x=$('q'+i);if(x.value===''){empty++;return;}var ok=+x.value===q.ans;marks.push([x,ok]);if(!ok)wrong++;});
+    var fb=$('fb5');if(empty){fb.className='fb bad';fb.textContent='Es sind noch '+empty+' Lücken offen.';return;}
+    var shown=showMarks('s5',marks,wrong);
+    if(wrong){fb.className='fb bad';fb.textContent=wrong+' Lücke'+(wrong>1?'n stimmen':' stimmt')+' noch nicht. Teste mit den Reglern!'+(shown?'':' Beim nächsten Prüfen markiere ich die falschen Lücken.');return;}
+    st.s5.ok=true;save();r5();});
+  if(st.s5.ok){$('own').addEventListener('input',function(){st.s5.text=this.value;save();});
+    $('sv5').addEventListener('click',function(){var t=$('own').value.trim(),fb=$('fb5b'),low=' '+t.toLowerCase().replace(/[.,;:!?()]/g,' ')+' ';
+      var words=['gestaucht','gestreckt','flach','steil','negativ','gespiegelt','oben','unten','scheitel'];
+      var hits=words.filter(function(w){return low.indexOf(w)>=0;}).length;
+      if(t.length<40){fb.className='fb bad';fb.textContent='Schreibt mindestens zwei ganze Sätze.';return;}
+      if(low.indexOf('streckfaktor')<0){fb.className='fb bad';fb.textContent='Benutzt den Fachbegriff „Streckfaktor“.';return;}
+      if(hits<2){fb.className='fb bad';fb.textContent='Benutzt mindestens zwei weitere Wörter aus der Liste.';return;}
+      st.s5.text=t;st.s5.saved=true;finish(4);save();r5();});
+    if(st.s5.saved){$('ruleOut').textContent=st.s5.text;$('refl').addEventListener('input',function(){st.s5.reflect=this.value;save();});}}
+  bindNext();
+}
+
+/* ---------- Station 6: Training ---------- */
+var T6G=[{a:0.5,e:1},{a:0.25,e:-2},{a:2,e:-3},{a:-0.5,e:4},{a:3,e:-4},{a:-1,e:2},{a:0.5,e:-3},{a:-2,e:5},{a:0.25,e:3},{a:-0.25,e:2}];
+var T6N=[[0.5,-2],[2,-8],[-1,4],[0.25,-4],[-0.5,8],[3,2],[-2,-1],[0.5,0],[1,-9],[-0.25,1],[-1,-3],[2,0]];
+var T6P=[[1,2,0.5],[-2,2,0.25],[3,1,2],[0,4,0.25],[4,2,-0.5],[-1,3,0.5],[2,2,-1],[-3,1,3],[5,4,-0.25],[-2,4,0.5]];
+function new6(){var s=st.s6,o=s.task;
+  if(s.mode==='graph'){var t;do{t=T6G[Math.floor(Math.random()*T6G.length)];}while(o&&o.a===t.a&&o.e===t.e);s.task={a:t.a,e:t.e};}
+  else if(s.mode==='null'){var q;do{q=T6N[Math.floor(Math.random()*T6N.length)];}while(o&&o.a===q[0]&&o.e===q[1]);s.task={a:q[0],e:q[1]};}
+  else{var p;do{p=T6P[Math.floor(Math.random()*T6P.length)];}while(o&&o.e===p[0]&&o.px===p[1]);s.task={e:p[0],px:p[1],a:p[2],py:p[2]*p[1]*p[1]+p[0]};}
+  s.solved=false;s.anim=null;s.showTerm=false;s.tries=0;}
+function r6(){
+  ctlMode(null,st.s6.mode==='null'?'Hier überlegst du ohne Regler. Nach dem Prüfen wird die Parabel gebaut, und du siehst die Nullstellen.':'Hier gibst du a und e ein. Dann wird deine Parabel gebaut, und du siehst, ob sie passt.');
+  var s=st.s6;if(!s.task)new6();var T=s.task;
+  var body=s.mode==='null'?
+    '<p>Wie viele Nullstellen hat <b>'+term(T.a,T.e)+'</b>? Überlege, <b>ohne</b> zu zeichnen: Wohin ist die Parabel geöffnet, und liegt ihr Scheitelpunkt über, auf oder unter der x-Achse?</p>'+
+    '<p class="muted">So rechnest du die Nullstellen aus: Setze y = 0. Beispiel: 2x² − 8 = 0 → 2x² = 8 → x² = 4 → x = ±2.</p>'+'<p class="row big">Anzahl: '+opts('nc',['0','1','2'])+'</p>'+
+    '<p class="row">Bei zwei Nullstellen: x = ± <input class="num" id="nx" inputmode="decimal" aria-label="positive Nullstelle"> <span class="muted">(sonst leer lassen)</span></p>':
+    s.mode==='graph'?
+    '<p>Welcher Term gehört zur <b style="color:var(--target)">rot gestrichelten</b> Parabel?</p><p class="muted">So gehst du vor: Scheitelpunkt ablesen → das ist e. Dann vom Scheitelpunkt <b>2 Schritte nach rechts</b> gehen und ablesen, wie weit es nach oben (oder unten) geht. Dieser Wert ist <b>4 · a</b>, denn 2² = 4. Teile ihn durch 4, dann hast du a. Beispiel: 2 nach rechts, 1 nach oben → a = 1 : 4 = 0,25.</p>'+
+    '<p class="row big"><span>y =</span><input class="num" id="n6a" inputmode="decimal" aria-label="a"><span>· x² +</span><input class="num" id="n6e" inputmode="decimal" aria-label="e"></p>':
+    '<p>Eine Parabel hat den Scheitelpunkt <b style="color:var(--target)">S(0 | '+fmt(T.e)+')</b> und geht durch <b style="color:var(--target)">P('+fmt(T.px)+' | '+fmt(T.py)+')</b>. Wie groß ist a?</p>'+
+    '<p class="muted">So gehst du vor: e kennst du aus dem Scheitelpunkt. Setze P ein: '+fmt(T.py)+' = a · '+fmt(T.px)+'² '+(T.e<0?'− '+fmt(-T.e):'+ '+fmt(T.e))+'. Löse nach a auf.</p>'+
+    '<p class="row big"><span>y =</span><input class="num" id="n6a" inputmode="decimal" aria-label="a"><span>· x² '+(T.e<0?'−':'+')+' '+fmt(Math.abs(T.e))+'</span></p>';
+  $('task').innerHTML=
+   '<div><p class="eyebrow">Station 6 · Training</p><h2>'+({graph:'Graph → Term',punkt:'Punkt-Mission','null':'Nullstellen-Check'})[s.mode]+'</h2></div><p class="muted">Ein Treffer zählt nur, wenn der erste Versuch stimmt.</p>'+
+   '<div class="seg" id="seg6"><button type="button" data-m="graph"'+(s.mode==='graph'?' class="sel"':'')+'>Graph → Term</button><button type="button" data-m="punkt"'+(s.mode==='punkt'?' class="sel"':'')+'>Punkt-Mission</button><button type="button" data-m="null"'+(s.mode==='null'?' class="sel"':'')+'>Nullstellen</button></div>'+
+   body+
+   '<div class="row"><button class="btn pri" type="button" id="c6">Parabel bauen</button><button class="btn sec" type="button" id="n6">Neue Aufgabe</button><label class="chk" style="margin:0"><input type="checkbox" id="tStep6"'+(st.step?' checked':'')+'> Schritt-Hilfe</label></div>'+
+   '<p class="fb" id="fb6"></p><p class="muted" id="h6">'+prog6()+'</p>'+
+   '<div class="row">'+nextBtn(5)+'</div>';
+  each('#seg6 button',function(b){b.addEventListener('click',function(){s.mode=b.dataset.m;s.task=null;new6();r6();updateTerm();draw();});});
+  $('n6').addEventListener('click',function(){new6();r6();updateTerm();draw();});
+  $('tStep6').addEventListener('change',function(){st.step=this.checked;$('tStep').checked=st.step;draw();});
+  $('c6').addEventListener('click',check6);
+  bindNext();updateTerm();draw();
+}
+var MODES6=[['graph','Graph → Term'],['punkt','Punkt-Mission'],['null','Nullstellen']];
+function train6Done(){var s=st.s6;return MODES6.every(function(m){return (s.by[m[0]]||0)>=1;});}
+function prog6(){var s=st.s6;return 'Treffer: '+s.hits+' · '+MODES6.map(function(m){return ((s.by[m[0]]||0)>=1?'✔ ':'○ ')+m[1];}).join(' · ')+(train6Done()?'':' — Für den Abschluss-Check brauchst du in jedem Modus einen Treffer im ersten Versuch.');}
+function hit6(msg,fb){var s=st.s6,first=s.tries===1;if(!s.solved&&first){s.hits++;s.by[s.mode]=(s.by[s.mode]||0)+1;}s.solved=true;
+  if(!first)msg+=' Zählt aber nicht als Treffer – erst im '+s.tries+'. Versuch. Nimm eine neue Aufgabe.';
+  if(train6Done()&&!st.done[5]){finish(5);save();var keep=s.anim;r6();s.anim=keep;s.showTerm=true;updateTerm();draw();$('fb6').className='fb ok';$('fb6').textContent=msg+' Der Abschluss-Check ist jetzt offen.';return;}
+  save();fb.className='fb ok';fb.textContent=msg;$('h6').textContent=prog6();}
+function check6(){
+  if(st.s6.mode==='null'){checkNull();return;}
+  var s=st.s6,T=s.task,fb=$('fb6'),a=parse($('n6a').value),e=s.mode==='graph'?parse($('n6e').value):T.e;
+  if(s.mode==='graph'&&$('n6e').value.trim()==='')e=0;
+  if(isNaN(a)||isNaN(e)){fb.className='fb bad';fb.textContent='Trage eine Zahl für a'+(s.mode==='graph'?' und e':'')+' ein (z. B. 0,5 oder −2).';return;}
+  if(a===0){fb.className='fb bad';fb.textContent='Mit a = 0 gibt es keine Parabel mehr – nur eine waagerechte Linie!';return;}
+  if(Math.abs(a)>5||Math.abs(e)>9){fb.className='fb bad';fb.textContent='So groß wird hier nichts. Prüfe deine Zahl.';return;}
+  s.tries=(s.tries||0)+1;
+  $('c6').disabled=true;s.showTerm=true;fb.className='fb';fb.textContent='Die Parabel wird gebaut …';
+  animate({a:1,e:0},{a:a,e:e},function(v){s.anim=v;updateTerm();draw();},function(){
+    $('c6').disabled=false;s.anim={a:a,e:e};updateTerm();draw();
+    var okA=a===T.a,okE=e===T.e;$('n6a').className='num '+(okA?'ok':'bad');if($('n6e'))$('n6e').className='num '+(okE?'ok':'bad');
+    if(okA&&okE){hit6('Richtig! '+term(a,e)+(s.mode==='punkt'?' geht durch P: '+fmt(a)+' · '+fmt(T.px*T.px)+' '+(e<0?'− '+fmt(-e):'+ '+fmt(e))+' = '+fmt(T.py)+' ✓':' passt genau.'),fb);}
+    else{fb.className='fb bad';var t=[];
+      if(!okE)t.push(e===-T.e?'Vorzeichen bei e prüfen: Liegt der Scheitelpunkt über oder unter der x-Achse?':'e stimmt noch nicht: Lies die y-Koordinate des Scheitelpunkts genau ab.');
+      if(!okA){if((a>0)!==(T.a>0))t.push(T.a<0?'Die Parabel ist nach unten geöffnet – a ist negativ.':'Die Parabel ist nach oben geöffnet – a ist positiv.');
+        else if(Math.abs(a)>Math.abs(T.a))t.push('Deine Parabel ist zu steil. Wähle a näher an 0.'+(s.mode==='graph'?' Tipp: Geh 2 Schritte nach rechts und teile den Höhenunterschied durch 4.':''));
+        else t.push('Deine Parabel ist zu flach. Wähle a weiter weg von 0.'+(s.mode==='graph'?' Tipp: Geh 2 Schritte nach rechts und teile den Höhenunterschied durch 4.':''));
+        if(s.mode==='punkt')t.push('Rechne: '+fmt(T.py)+' '+(T.e<0?'+ '+fmt(-T.e):'− '+fmt(T.e))+' = '+fmt(T.py-T.e)+', dann durch '+fmt(T.px*T.px)+' teilen.');}
+      fb.textContent=t.join(' ');}
+  });
+}
+
+function nullOf(a,e){var q=-e/a;return q>0?2:(q===0?1:0);}
+function checkNull(){var s=st.s6,T=s.task,fb=$('fb6'),c=$('nc').value,x=parse($('nx').value),n=nullOf(T.a,T.e),r=n===2?Math.sqrt(-T.e/T.a):0;
+  if(!c){fb.className='fb bad';fb.textContent='Wähle die Anzahl der Nullstellen.';return;}
+  if(+c===2&&isNaN(x)){fb.className='fb bad';fb.textContent='Bei zwei Nullstellen: Trage den positiven x-Wert ein.';return;}
+  s.tries=(s.tries||0)+1;var okC=+c===n,okX=n!==2||Math.abs(x)===r;
+  $('c6').disabled=true;fb.className='fb';fb.textContent='Die Parabel wird gebaut …';
+  animate({a:1,e:0},{a:T.a,e:T.e},function(v){s.anim=v;s.showTerm=true;updateTerm();draw();},function(){$('c6').disabled=false;s.anim={a:T.a,e:T.e,roots:okC};updateTerm();draw();
+    $('nc').className='sel '+(okC?'ok':'bad');if(n===2)$('nx').className='num '+(okX?'ok':'bad');
+    var why=n===2?'a und e haben verschiedene Vorzeichen: Die Parabel ist nach '+openOf(T.a)+' geöffnet, ihr Scheitelpunkt liegt aber '+(T.e>0?'über':'unter')+' der x-Achse. '+fmt(T.a)+'x² '+(T.e<0?'− '+fmt(-T.e):'+ '+fmt(T.e))+' = 0 → x² = '+fmt(r*r)+' → x = ±'+fmt(r)+'.':
+      (n===1?'e = 0: Der Scheitelpunkt liegt auf der x-Achse, also genau eine Nullstelle bei x = 0.':'a und e haben gleiche Vorzeichen: Die Parabel ist nach '+openOf(T.a)+' geöffnet und ihr Scheitelpunkt liegt '+(T.e>0?'über':'unter')+' der x-Achse – sie erreicht die x-Achse nie.');
+    if(okC&&okX)hit6('Richtig! '+why,fb);else{fb.className='fb bad';fb.textContent=okC?'Die Anzahl stimmt. Rechne die Nullstellen nach: Setze y = 0 und löse nach x² auf.':'Noch nicht. Schau dir die gebaute Parabel an: '+why;}});}
+
+/* ---------- Station 7: Abschluss-Check (ohne Regler, ohne Tipps, ein Versuch) ---------- */
+function pk(a){return a[Math.floor(Math.random()*a.length)];}
+var CHECK_NEED=4;
+function newCheck(){var q=[];
+  var A1=pk([0.5,-2,0.25,3,-0.5,2]),E1=pk([-3,-2,1,2,4]);q.push({t:'scheitel',a:A1,e:E1});
+  var A2=pk([0.5,2,-0.25,-3,0.25,-2,3,-0.5]);q.push({t:'form',a:A2,e:pk([-2,0,1,3])});
+  var G=pk(T6G);q.push({t:'graph',a:G.a,e:G.e});
+  var P=pk(T6P);q.push({t:'punkt',e:P[0],px:P[1],a:P[2],py:P[2]*P[1]*P[1]+P[0]});
+  var N=pk(T6N);q.push({t:'null',a:N[0],e:N[1]});
+  var F=pk([[0.5,4],[2,-1],[-0.5,6],[0.5,-2],[3,1],[-2,2]]);q.push({t:'falle',a:F[0],c:F[1]});
+  var s=st.s8;s.set=q;s.i=0;s.res=[];s.shown=false;}
+var CF=['nach oben offen, gestaucht','nach oben offen, gestreckt','nach unten offen, gestaucht','nach unten offen, gestreckt'];
+function cfOf(a){return 'nach '+(a>0?'oben':'unten')+' offen, '+(Math.abs(a)<1?'gestaucht':'gestreckt');}
+function qText(q){
+  if(q.t==='scheitel')return {h:'Scheitelpunkt',p:'Wo liegt der Scheitelpunkt von <b>'+term(q.a,q.e)+'</b>?',in:'<p class="row big">S( 0 | <input class="num" id="k1" inputmode="decimal" aria-label="y-Koordinate"> )</p>'};
+  if(q.t==='form')return {h:'Form',p:'Wie sieht die Parabel <b>'+term(q.a,q.e)+'</b> aus?',in:'<div class="choice grid2" id="kc">'+CF.map(function(o){return '<button type="button" class="opt" data-v="'+o+'">'+o+'</button>';}).join('')+'</div>'};
+  if(q.t==='graph')return {h:'Graph → Term',p:'Welcher Term gehört zur <b style="color:var(--target)">rot gestrichelten</b> Parabel?',in:'<p class="row big"><span>y =</span><input class="num" id="k1" inputmode="decimal" aria-label="a"><span>· x² +</span><input class="num" id="k2" inputmode="decimal" aria-label="e"></p>'};
+  if(q.t==='punkt')return {h:'Streckfaktor berechnen',p:'Eine Parabel hat den Scheitelpunkt <b>S(0 | '+fmt(q.e)+')</b> und geht durch <b>P('+fmt(q.px)+' | '+fmt(q.py)+')</b>. Wie groß ist a?',in:'<p class="row big">a = <input class="num" id="k1" inputmode="decimal" aria-label="a"></p>'};
+  if(q.t==='null')return {h:'Nullstellen',p:'Wie viele Nullstellen hat <b>'+term(q.a,q.e)+'</b>?',in:'<div class="choice grid2" id="kc">'+['0','1','2'].map(function(o){return '<button type="button" class="opt" data-v="'+o+'">'+o+'</button>';}).join('')+'</div>'};
+  return {h:'Klammer',p:'Wo liegt der Scheitelpunkt von <b>y = '+aPart(q.a)+'(x² '+(q.c<0?'−':'+')+' '+fmt(Math.abs(q.c))+')</b>?',in:'<p class="row big">S( 0 | <input class="num" id="k1" inputmode="decimal" aria-label="y-Koordinate"> )</p>'};}
+function qSol(q){
+  if(q.t==='scheitel')return 'S(0 | '+fmt(q.e)+') – die Zahl hinten ist die y-Koordinate, a verschiebt nicht.';
+  if(q.t==='form')return cfOf(q.a)+': Vorzeichen von a → Öffnung, a ohne Vorzeichen '+(Math.abs(q.a)<1?'kleiner':'größer')+' als 1 → '+(Math.abs(q.a)<1?'gestaucht':'gestreckt')+'.';
+  if(q.t==='graph')return term(q.a,q.e)+': Scheitelpunkt ablesen → e = '+fmt(q.e)+'. Vom Scheitelpunkt 2 nach rechts ändert sich y um '+fmt(4*q.a)+' → a = '+fmt(4*q.a)+' : 4 = '+fmt(q.a)+'.';
+  if(q.t==='punkt')return 'a = '+fmt(q.a)+', denn '+fmt(q.py)+' = a · '+fmt(q.px*q.px)+' '+(q.e<0?'− '+fmt(-q.e):'+ '+fmt(q.e))+' → a = '+fmt(q.py-q.e)+' : '+fmt(q.px*q.px)+' = '+fmt(q.a)+'.';
+  if(q.t==='null'){var n=nullOf(q.a,q.e);return n+' Nullstelle'+(n===1?'':'n')+': '+(n===2?'a und e haben verschiedene Vorzeichen.':n===1?'e = 0, der Scheitelpunkt liegt auf der x-Achse.':'a und e haben gleiche Vorzeichen.');}
+  return 'S(0 | '+fmt(q.a*q.c)+'), denn '+aPart(q.a)+'(x² '+(q.c<0?'−':'+')+' '+fmt(Math.abs(q.c))+') = '+term(q.a,q.a*q.c).replace('y = ','')+'.';}
+function qCheck(q,v){
+  if(q.t==='scheitel')return parse(v[0])===q.e;
+  if(q.t==='form')return v[0]===cfOf(q.a);
+  if(q.t==='graph')return parse(v[0])===q.a&&(v[1].trim()===''?0:parse(v[1]))===q.e;
+  if(q.t==='punkt')return parse(v[0])===q.a;
+  if(q.t==='null')return +v[0]===nullOf(q.a,q.e);
+  return parse(v[0])===q.a*q.c;}
+function r8(){
+  ctlMode(null,'Abschluss-Check: keine Regler, keine Tipps. Jede Aufgabe hat genau einen Versuch.');
+  var s=st.s8;if(!s.set)newCheck();
+  if(s.i>=s.set.length){r8end();return;}
+  var q=s.set[s.i],T=qText(q),dots='';for(var j=0;j<s.set.length;j++)dots+='<i class="'+(j<s.res.length?(s.res[j].ok?'on':'off'):'')+'"></i>';
+  $('task').innerHTML='<div><p class="eyebrow">Station 7 · Abschluss-Check</p><h2>Aufgabe '+(s.i+1)+' von '+s.set.length+': '+T.h+'</h2></div>'+
+   '<div class="row"><span class="dots ck">'+dots+'</span></div>'+
+   '<p>'+T.p+'</p>'+T.in+
+   '<div class="row"><button class="btn pri" type="button" id="kGo">Antwort abgeben</button></div><p class="fb" id="kFb"></p><div id="kNext"></div>';
+  var pick=null;each('#kc .opt',function(b){b.addEventListener('click',function(){if(s.shown)return;pick=b.dataset.v;each('#kc .opt',function(x){x.className='opt'+(x===b?' sel':'');});});});
+  $('kGo').addEventListener('click',function(){if(s.shown)return;
+    var v=$('kc')?[pick]:[$('k1').value,$('k2')?$('k2').value:''];
+    if(v[0]==null||String(v[0]).trim()===''){$('kFb').className='fb bad';$('kFb').textContent='Gib zuerst eine Antwort.';return;}
+    if(!$('kc')&&isNaN(parse(v[0]))){$('kFb').className='fb bad';$('kFb').textContent='Das ist keine Zahl. Erlaubt sind z. B. 0,5, −2 oder 1/4.';return;}
+    var ok=qCheck(q,v);s.res.push({t:q.t,ok:ok,ans:v.filter(function(x){return x!==''&&x!=null;}).join(' / ')});s.shown=true;save();
+    $('kGo').disabled=true;each('#task input',function(x){x.disabled=true;});
+    if($('kc'))each('#kc .opt',function(x){if(x.dataset.v===pick)x.className='opt '+(ok?'ok':'bad');});
+    $('kFb').className='fb '+(ok?'ok':'bad');$('kFb').textContent=(ok?'Richtig! ':'Leider falsch. Richtig ist: ')+qSol(q);
+    $('kNext').innerHTML='<div class="row"><button class="btn sec" type="button" id="kNx">'+(s.i+1<s.set.length?'Nächste Aufgabe →':'Zum Ergebnis →')+'</button></div>';
+    $('kNx').addEventListener('click',function(){s.i++;s.shown=false;r8();updateTerm();draw();});
+    draw();});
+  updateTerm();draw();
+}
+function r8end(){var s=st.s8,n=s.res.filter(function(r){return r.ok;}).length,N=s.set.length,pass=n>=CHECK_NEED;
+  if(!s.counted){s.runs++;s.counted=true;if(s.best==null||n>s.best)s.best=n;if(pass)finish(6);save();}
+  var names={scheitel:'Scheitelpunkt',form:'Form',graph:'Graph → Term',punkt:'Streckfaktor berechnen','null':'Nullstellen',falle:'Klammer'};
+  $('task').innerHTML='<div><p class="eyebrow">Station 7 · Abschluss-Check</p><h2>Dein Ergebnis: '+n+' von '+N+' ('+Math.round(n/N*100)+' %)</h2></div>'+
+   '<p class="'+(pass?'win':'note')+'">'+(pass?'<b>Bestanden!</b> Du kannst den Streckfaktor und die Verschiebung sicher anwenden.':'<b>Noch nicht bestanden.</b> Du brauchst mindestens '+CHECK_NEED+' von '+N+'. Übe die rot markierten Themen noch einmal im Training und starte dann einen neuen Check.')+'</p>'+
+   '<div class="tw"><table><thead><tr><th>Thema</th><th>Deine Antwort</th><th></th></tr></thead><tbody>'+s.res.map(function(r){return '<tr><td>'+names[r.t]+'</td><td>'+String(r.ans).replace(/</g,'&lt;')+'</td><td>'+(r.ok?'✔':'✘')+'</td></tr>';}).join('')+'</tbody></table></div>'+
+   '<p class="muted">Bestes Ergebnis bisher: '+s.best+' von '+N+' · Durchgänge: '+s.runs+'</p>'+
+   '<div class="row"><button class="btn sec" type="button" id="kSave">💾 Ergebnis speichern (für IServ)</button><button class="btn sec" type="button" id="kNew">Neuer Check</button>'+(pass?'':'<button class="btn sec" type="button" id="kTr">Zurück zum Training</button>')+'</div>'+
+   '<p class="muted" id="kSaved"></p><div class="row">'+nextBtn(6)+'</div>';
+  $('kNew').addEventListener('click',function(){newCheck();s.counted=false;save();r8();});
+  if($('kTr'))$('kTr').addEventListener('click',function(){go(5);});
+  $('kSave').addEventListener('click',function(){saveReport(n,N,names);});
+  bindNext();updateTerm();draw();}
+function saveReport(n,N,names){var s=st.s8,d=new Date(),p2=function(x){return String(x).padStart(2,'0');},ds=p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes());
+  var t='STAUCHUNG – Abschluss-Check\n===========================\nName:   '+who+'\nDatum:  '+ds+'\n\nErgebnis: '+n+' von '+N+' ('+Math.round(n/N*100)+' %) – '+(n>=CHECK_NEED?'bestanden':'noch nicht bestanden')+'\nBestes Ergebnis: '+s.best+' von '+N+' · Durchgänge: '+s.runs+'\n\nAufgaben:\n';
+  s.set.forEach(function(q,i){var r=s.res[i];t+='  '+(i+1)+'. '+names[q.t]+': '+(r?(r.ok?'richtig':'falsch')+' (Antwort: '+r.ans+')':'–')+'\n     Lösung: '+qSol(q)+'\n';});
+  t+='\nErledigte Stationen: '+STATIONS.filter(function(x,i){return st.done[i];}).map(function(x){return x.name;}).join(', ')+'\n';
+  t+='Training: '+st.s6.hits+' Treffer im ersten Versuch\n';
+  if(st.s5.text)t+='\nEigene Regel:\n  '+st.s5.text+'\n';
+  try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=('Stauchung_'+who).replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.txt';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+    $('kSaved').textContent='Gespeichert! Lade die Datei in IServ hoch.';}catch(e){$('kSaved').textContent='Speichern hat nicht geklappt. Zeig dein Ergebnis bitte deiner Lehrkraft.';}}
+
+/* ---------- Station 8: Profi-Zusatz ---------- */
+var BOGEN=[
+  {name:'Torbogen',a:-0.5,e:8,txt:'Ein Torbogen hat die Form h(x) = −0,5x² + 8 (in m).'},
+  {name:'Brückenbogen',a:-2,e:8,txt:'Ein Brückenbogen hat die Form h(x) = −2x² + 8 (in m).'},
+  {name:'Spielplatz-Bogen',a:-0.25,e:4,txt:'Ein Kletterbogen auf dem Spielplatz hat die Form h(x) = −0,25x² + 4 (in m).'},
+  {name:'Wasserstrahl',a:-1,e:9,txt:'Ein Springbrunnen-Strahl hat die Form h(x) = −x² + 9 (in m).'},
+  {name:'Mini-Bogen',a:-0.5,e:2,txt:'Ein Bogen im Garten hat die Form h(x) = −0,5x² + 2 (in m).'}
+];
+var TF=[
+  {s:'y = 0,5x² + 3 ist gestaucht und um 3 nach oben verschoben.',a:true,w:'0,5 ist kleiner als 1 → gestaucht. + 3 hinten → 3 nach oben.'},
+  {s:'Bei y = 0,25x² − 2 liegt der Scheitelpunkt bei S(0 | 0,25).',a:false,w:'a ändert den Scheitelpunkt nicht. Er liegt bei S(0 | −2).'},
+  {s:'y = 3x² + 2 hat keine Nullstellen.',a:true,w:'Die Parabel ist nach oben geöffnet und ihr tiefster Punkt S(0 | 2) liegt über der x-Achse.'},
+  {s:'y = −2x² + 1 hat keine Nullstellen.',a:false,w:'Sie ist nach unten geöffnet und startet bei S(0 | 1) über der x-Achse – sie schneidet die x-Achse also zweimal.'},
+  {s:'Je näher a an 0 liegt, desto breiter ist die Parabel.',a:true,w:'Je näher a an 0 liegt, desto näher rücken alle Punkte an die x-Achse → flacher und breiter. Das gilt auch für negative a.'},
+  {s:'Der Punkt P(2 | 4) liegt auf der Parabel y = 0,5x² + 2.',a:true,w:'0,5 · 2² + 2 = 0,5 · 4 + 2 = 4 ✓'},
+  {s:'y = 0,5x² und y = −0,5x² haben dieselbe Form.',a:true,w:'Beide sind gleich stark gestaucht. Die zweite ist nur an der x-Achse gespiegelt (nach unten geöffnet).'}
+];
+function r7(){
+  ctlMode(null,'Profi-Bereich: Hier arbeitest du ohne Regler.');
+  var Z=st.s7,body;
+  if(Z.mode==='bogen'){var B=BOGEN[Z.i];
+    body='<h3>Bogen-Mission</h3><p>'+B.txt+' Der Boden ist die x-Achse.</p>'+
+     '<p class="row">a) Wie hoch ist der Bogen? &nbsp;<input class="num" id="bh" inputmode="decimal" aria-label="Höhe"> m</p>'+
+     '<p class="row">b) Wie breit ist der Bogen am Boden? &nbsp;<input class="num" id="bb" inputmode="decimal" aria-label="Breite"> m</p>'+
+     '<p class="muted">Tipp für b): Setze h(x) = 0 und löse nach x auf. Es gibt zwei Lösungen – der Abstand zwischen ihnen ist die Breite.</p>'+
+     '<div class="row"><button class="btn pri" type="button" id="c7">Prüfen</button><button class="btn sec" type="button" id="n7">Nächster Bogen →</button></div>';
+  } else {
+    body='<h3>Fehler-Detektiv</h3><p>Stimmt die Aussage? Entscheide und lies die Begründung. <b>Die erste Entscheidung zählt.</b></p>'+
+     TF.map(function(q,i){var v=Z.tf[i];return '<div class="tf"><span>'+q.s+'</span><span class="seg" data-i="'+i+'"><button type="button" data-v="1"'+(v===true?' class="sel"':'')+'>wahr</button><button type="button" data-v="0"'+(v===false?' class="sel"':'')+'>falsch</button></span>'+
+       (v!==undefined?'<p class="why fb '+(v===q.a?'ok':'bad')+'">'+(v===q.a?'Richtig. ':'Leider nicht. ')+'<span style="font-weight:400;color:var(--ink)">'+q.w+'</span></p>':'')+'</div>';}).join('');
+  }
+  $('task').innerHTML='<div><p class="eyebrow pro">★ Profi-Zusatz</p><h2>Für Schnelle: knifflige Aufgaben</h2></div>'+
+   '<div class="seg" id="seg7"><button type="button" data-m="bogen"'+(Z.mode==='bogen'?' class="sel"':'')+'>Bogen-Mission</button><button type="button" data-m="tf"'+(Z.mode==='tf'?' class="sel"':'')+'>Fehler-Detektiv</button></div>'+
+   body+'<p class="fb" id="fb7"></p><p class="muted">Gelöste Profi-Aufgaben: '+Object.keys(Z.solved).length+'</p>';
+  each('#seg7 button',function(b){b.addEventListener('click',function(){Z.mode=b.dataset.m;r7();updateTerm();draw();});});
+  if(Z.mode==='tf'){each('.tf .seg',function(g){Array.prototype.forEach.call(g.querySelectorAll('button'),function(b){b.addEventListener('click',function(){var i=+g.dataset.i,v=b.dataset.v==='1';if(Z.tf[i]!==undefined)return;Z.tf[i]=v;if(v===TF[i].a)Z.solved['tf'+i]=1;save();r7();});});});}
+  else{$('n7').addEventListener('click',function(){Z.i=(Z.i+1)%BOGEN.length;r7();updateTerm();draw();});
+    $('c7').addEventListener('click',function(){var B=BOGEN[Z.i],fb=$('fb7'),h=parse($('bh').value),w=parse($('bb').value),half=Math.sqrt(-B.e/B.a);
+      if(isNaN(h)||isNaN(w)){fb.className='fb bad';fb.textContent='Trage Höhe und Breite ein.';return;}
+      var okH=h===B.e,okW=w===2*half;$('bh').className='num '+(okH?'ok':'bad');$('bb').className='num '+(okW?'ok':'bad');
+      if(okH&&okW){Z.solved['b'+Z.i]=1;save();draw();fb.className='fb ok';fb.textContent='Richtig! Höhe '+fmt(B.e)+' m (Scheitelpunkt). '+fmt(B.a)+'x² + '+fmt(B.e)+' = 0 → x² = '+fmt(half*half)+' → x = ±'+fmt(half)+'. Breite: '+fmt(2*half)+' m.';}
+      else{fb.className='fb bad';fb.textContent=!okH?'Die Höhe ist die y-Koordinate des Scheitelpunkts.':(w===half?'Fast! Das ist nur die halbe Breite – der Bogen reicht von −'+fmt(half)+' bis +'+fmt(half)+'.':'Setze h(x) = 0: '+fmt(B.a)+'x² + '+fmt(B.e)+' = 0. Bringe die '+fmt(B.e)+' auf die andere Seite und teile durch '+fmt(B.a)+'.');}});}
+  updateTerm();draw();
+}
+
+/* ---------- Eingabehilfe: Minus, Komma, Bruchstrich (fehlen auf manchen Tablet-Tastaturen) ---------- */
+var kbIn=null,kbT=null;
+var TOUCH=('ontouchstart' in window)||(navigator.maxTouchPoints>0)||(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
+function kbPos(){var vv=window.visualViewport,k=$('kbar');if(!vv||k.hidden)return;var off=window.innerHeight-(vv.height+vv.offsetTop);k.style.bottom=Math.max(0,Math.round(off))+'px';}
+if(window.visualViewport){visualViewport.addEventListener('resize',kbPos);visualViewport.addEventListener('scroll',kbPos);}
+function kbShow(on){if(!TOUCH)on=false;$('kbar').hidden=!on;document.body.classList.toggle('kb-on',on);if(on){kbPos();setTimeout(kbPos,300);}}
+document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('num')&&!t.disabled){kbIn=t;clearTimeout(kbT);kbShow(true);}});
+document.addEventListener('focusout',function(e){if(e.target===kbIn){kbT=setTimeout(function(){if(document.activeElement!==kbIn)kbShow(false);},150);}});
+each('#kbar button',function(b){b.addEventListener('pointerdown',function(ev){ev.preventDefault();});
+  b.addEventListener('click',function(){if(!kbIn)return;var k=b.dataset.k,v=kbIn.value;
+    if(k==='ok'){kbIn.blur();kbShow(false);return;}
+    if(k==='-'){v=/^[-−]/.test(v)?v.replace(/^[-−]/,''):'−'+v;kbIn.value=v;}
+    else{var p=kbIn.selectionStart==null?v.length:kbIn.selectionStart,q=kbIn.selectionEnd==null?v.length:kbIn.selectionEnd;kbIn.value=v.slice(0,p)+k+v.slice(q);try{kbIn.setSelectionRange(p+1,p+1);}catch(e){}}
+    kbIn.dispatchEvent(new Event('input',{bubbles:true}));kbIn.focus();});});
+
+/* ---------- Gesamt ---------- */
+function render(){renderRoute();$('tStep').parentNode.hidden=STATIONS[st.station].key==='s1';({s1:r1,s2:r2,s3:r3,s4:r4,s5:r5,s6:r6,s7:r7,s8:r8})[STATIONS[st.station].key]();updateTerm();draw();}
+$('sA').addEventListener('input',function(){setA(+this.value);});
+$('aM').addEventListener('click',function(){aStep(-1);});
+$('aP').addEventListener('click',function(){aStep(1);});
+$('sE').addEventListener('input',function(){setE(parseFloat(this.value));});
+$('eM').addEventListener('click',function(){setE(st.e-.5);});
+$('eP').addEventListener('click',function(){setE(st.e+.5);});
+$('tNorm').addEventListener('change',function(){st.norm=this.checked;draw();});
+$('tStep').addEventListener('change',function(){st.step=this.checked;draw();});
+var armed=false;
+$('reset').addEventListener('click',function(){
+  if(!armed){armed=true;this.textContent='Wirklich alles löschen?';var b=this;setTimeout(function(){armed=false;b.textContent='Neu starten';},3500);return;}
+  try{localStorage.removeItem(KEYN);}catch(e){}startAs(who);
+});
+cv.addEventListener('contextmenu',function(ev){ev.preventDefault();});
+window.addEventListener('resize',resize);
+if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',draw);}
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+
+/* Start: Wer arbeitet hier? (geteilte iPads) */
+INIT=JSON.stringify(st);
+function startAs(name){who=name.trim();KEYN=KEY+':'+normName(who);try{localStorage.setItem(KEY+'-last',who);}catch(e){}
+  st=JSON.parse(INIT);load();if(!unlocked(st.station))st.station=0;$('who').textContent='👤 '+who+' · wechseln';$('gate').hidden=true;
+  $('tNorm').checked=true;$('tStep').checked=false;setA(A_ONE);setE(0);render();resize();}
+function showGate(){var last='';try{last=localStorage.getItem(KEY+'-last')||'';}catch(e){}
+  $('gLast').innerHTML=last?'<button class="btn sec" type="button" id="gCont">Weiter als <b>'+last.replace(/</g,'&lt;')+'</b></button>':'';
+  if(last)$('gCont').addEventListener('click',function(){startAs(last);});
+  $('gName').value='';$('gFb').textContent='';$('gate').hidden=false;setTimeout(function(){try{$('gName').focus();}catch(e){}},50);}
+$('gGo').addEventListener('click',function(){var n=$('gName').value.trim();if(n.length<2){$('gFb').textContent='Bitte gib deinen Vornamen ein.';return;}startAs(n);});
+$('gName').addEventListener('keydown',function(e){if(e.key==='Enter')$('gGo').click();});
+$('who').addEventListener('click',function(){save();showGate();});
+setA(A_ONE);setE(0);resize();showGate();
+})();
+</script>
+</body>
+</html>
