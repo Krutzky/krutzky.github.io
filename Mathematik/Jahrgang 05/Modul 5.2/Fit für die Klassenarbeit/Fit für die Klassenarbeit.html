@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fit für die Klassenarbeit</title>
+<style>
+
+html,body{margin:0}
+
+
+/* Layout: a single working column over squared exercise-book paper; the grid of Rechenkästchen is the hero. */
+:root{
+  --paper:#F7FAFD; --line:#D3E0EE; --surface:#FFFFFF; --ink:#1C2A4A; --muted:#55627F;
+  --carry:#D3263A; --ok:#17844F; --okbg:#E3F5EB; --badbg:#FCE6E9; --focus:#2B6CD8;
+  --orange:#E97A00; --pink:#CF0A6E; --purple:#6C3A98; --soft:#EEF3F9;
+  --f-head:"Fredoka","Andika","Trebuchet MS",sans-serif;
+  --f-body:"Andika","Segoe UI",system-ui,sans-serif;
+  --cell:clamp(38px,9.4vw,54px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111827; --line:#223149; --surface:#18233A; --ink:#E5ECF8; --muted:#A3B0C8;
+  --carry:#FF6F80; --ok:#4FCB8C; --okbg:#173A2B; --badbg:#47202A; --focus:#7FB0FF;
+  --orange:#FF9C33; --pink:#FF5AAE; --purple:#B78AEA; --soft:#1F2B44; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111827; --line:#223149; --surface:#18233A; --ink:#E5ECF8; --muted:#A3B0C8;
+  --carry:#FF6F80; --ok:#4FCB8C; --okbg:#173A2B; --badbg:#47202A; --focus:#7FB0FF;
+  --orange:#FF9C33; --pink:#FF5AAE; --purple:#B78AEA; --soft:#1F2B44; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:860px;margin:0 auto;padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}
+h1{font-family:var(--f-head);font-weight:600;font-size:1.6rem;margin:0;letter-spacing:.2px;text-wrap:balance}
+h1 .pm{color:var(--carry)}
+h2{font-family:var(--f-head);font-weight:600;font-size:1.3rem;margin:0 0 8px}
+h3{font-family:var(--f-head);font-weight:500;font-size:1.1rem;margin:0 0 6px}
+.hright{display:flex;gap:8px;align-items:center}
+.stars{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-variant-numeric:tabular-nums}
+.stars svg{width:20px;height:20px;fill:#F2B705}
+button{font:inherit;color:inherit;cursor:pointer}
+.langbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700}
+nav.tabs{display:flex;gap:6px;margin:14px 0 12px;overflow-x:auto}
+nav.tabs button{border:none;background:transparent;padding:8px 14px;border-radius:10px;font-family:var(--f-head);font-weight:500;font-size:1.02rem;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+button:focus-visible,.cell:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 2px 0 var(--line)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.lvl.locked{opacity:.55;cursor:not-allowed}
+.lvl{border:2px solid var(--c);background:var(--surface);border-radius:12px;padding:8px 6px;text-align:center;font-family:var(--f-head);font-weight:500;line-height:1.2}
+.lvl small{display:block;font-family:var(--f-body);font-weight:400;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lvl[aria-pressed="true"]{background:var(--c);color:#fff}
+.lvl[aria-pressed="true"] small{color:#fff}
+.lvl1{--c:var(--orange)} .lvl2{--c:var(--pink)} .lvl3{--c:var(--purple)}
+.taskhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700;color:#fff;background:var(--c)}
+.instr{margin:4px 0 12px}
+.word{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:1.05rem}
+.gridbox{overflow-x:auto;padding:6px 0 4px}
+.cgrid{display:grid;gap:0;width:max-content;margin:0 auto;font-variant-numeric:tabular-nums;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:var(--cell) var(--cell);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cell{width:var(--cell);height:var(--cell);display:flex;align-items:center;justify-content:center;font-size:calc(var(--cell)*.6);font-weight:700;position:relative}
+.cell.lab{font-size:calc(var(--cell)*.32);color:var(--muted);font-weight:700}
+.cell.sign{color:var(--ink)}
+.cell.in{cursor:pointer;background:color-mix(in srgb,var(--surface) 70%,transparent);border-radius:6px;margin:3px;width:calc(var(--cell) - 6px);height:calc(var(--cell) - 6px);border:2px dashed var(--muted)}
+.cell.in.active{border:3px solid var(--focus);background:var(--surface)}
+.cell.carry{font-size:calc(var(--cell)*.42);color:var(--carry)}
+.cell.carry.in{border-color:var(--carry);border-width:1.5px;width:calc(var(--cell) - 18px);height:calc(var(--cell) - 18px);margin:9px}
+.cell.carry.in.active{border-width:3px}
+.cell.ok{background:var(--okbg);border-color:var(--ok);border-style:solid;color:var(--ok)}
+.cell.bad{background:var(--badbg);border-color:var(--carry);border-style:solid;color:var(--carry)}
+.cell.sol{color:var(--focus)}
+.cell.hl{background:color-mix(in srgb,var(--focus) 16%,transparent);border-radius:4px}
+.rule{grid-column:1/-1;height:3px;background:var(--ink);border-radius:2px;margin:0 2px}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px auto 0;max-width:520px}
+.keypad button{border:1px solid var(--line);background:var(--soft);border-radius:12px;min-height:52px;font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.keypad button.wide{grid-column:span 2;font-size:1rem}
+.keypad button:active{transform:translateY(1px)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-family:var(--f-head);font-weight:500;font-size:1.05rem;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.tip{background:#FFF4CC;color:#5A4500;border-color:#E8CF6A}
+:root[data-theme="dark"] .btn.tip{background:#3A3115;color:#FFE18A;border-color:#6B5A1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.tip{background:#3A3115;color:#FFE18A;border-color:#6B5A1E}}
+.choices{display:grid;gap:8px;margin:8px 0}
+.choice{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.choice.ok{border-color:var(--ok);background:var(--okbg)}
+.choice.bad{border-color:var(--carry);background:var(--badbg)}
+.msg{margin-top:12px;border-radius:12px;padding:10px 14px;font-weight:700}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.bad{background:var(--badbg);color:var(--carry)}
+.msg.info{background:var(--soft);color:var(--ink);font-weight:400}
+.tipcard{margin-top:12px;border:2px solid #E8CF6A;background:#FFFBEA;color:#3D3000;border-radius:14px;padding:12px 14px}
+:root[data-theme="dark"] .tipcard{background:#2B2510;color:#FFEAA8;border-color:#6B5A1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tipcard{background:#2B2510;color:#FFEAA8;border-color:#6B5A1E}}
+.tipcard b{font-family:var(--f-head);font-weight:600}
+.claimed{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:10px;background:var(--soft);font-variant-numeric:tabular-nums}
+.progress{color:var(--muted);font-size:.9rem;text-align:center;margin-top:10px;font-variant-numeric:tabular-nums}
+/* explanation */
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.term{background:var(--soft);border-radius:12px;padding:12px;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.term .eq{font-size:1.4rem;font-weight:700;margin:4px 0}
+.term .lbl{font-size:.85rem;color:var(--muted)}
+.player{display:grid;gap:12px}
+.steptext{background:var(--soft);border-radius:12px;padding:12px 14px;min-height:4.5em}
+.stepnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.stepnav .count{color:var(--muted);font-variant-numeric:tabular-nums;min-width:4em;text-align:center}
+.section{margin-bottom:16px}
+/* merkzettel */
+.merk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.merk ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
+.err{display:grid;gap:10px}
+.erritem{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;background:var(--badbg);border-radius:12px;padding:10px 12px}
+.erritem .ex{font-variant-numeric:tabular-nums;font-weight:700}
+.erritem .ex s{color:var(--carry)}
+.gloss{width:100%;border-collapse:collapse;font-size:.95rem}
+.gloss td,.gloss th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+/* tip cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fcard{perspective:900px;min-height:190px;border:none;background:none;padding:0;text-align:left}
+.fin{position:relative;width:100%;height:100%;min-height:190px;transition:transform .45s;transform-style:preserve-3d}
+.fcard[aria-pressed="true"] .fin{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;padding:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line)}
+.front{background:var(--surface)}
+.front .q{font-family:var(--f-head);font-weight:600;font-size:1.15rem}
+.front .hint{margin-top:auto;font-size:.82rem;color:var(--muted)}
+.back{background:#FFFBEA;color:#3D3000;transform:rotateY(180deg);border-color:#E8CF6A;font-size:.98rem;overflow:auto}
+:root[data-theme="dark"] .back{background:#2B2510;color:#FFEAA8;border-color:#6B5A1E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .back{background:#2B2510;color:#FFEAA8;border-color:#6B5A1E}}
+.num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);align-items:center;justify-content:center;font-size:.85rem;font-weight:700;flex:none}
+/* partner work */
+.partner{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.partner .who{flex:1 1 260px;min-width:0}
+.partner .pbtns{display:flex;gap:6px;flex-wrap:wrap}
+.seg{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem}
+.seg[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.names{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.names label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:2px;flex:1 1 140px}
+.names input{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.swap{margin-top:12px;border:2px solid var(--focus);background:color-mix(in srgb,var(--focus) 10%,var(--surface));border-radius:14px;padding:12px 14px}
+.swap p{margin:4px 0}
+/* diagnosis */
+.why{margin-top:12px;border:2px solid var(--carry);background:var(--badbg);border-radius:14px;padding:12px 14px}
+.why b.h{font-family:var(--f-head);font-weight:600;display:block;margin-bottom:4px}
+.why .cardref{margin-top:8px;background:var(--surface);border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
+.linkbtn{border:none;background:none;color:var(--focus);font-weight:700;padding:4px 0;text-decoration:underline}
+.colhelp{text-align:center;color:var(--focus);margin:0 0 4px}
+/* experts */
+.xhead{margin-bottom:12px}
+.xhead p{margin:4px 0 0;color:var(--muted)}
+.numchip{display:inline-block;border:2px solid var(--line);background:var(--surface);border-radius:8px;padding:0 6px;margin:0 1px;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.5}
+.numchip[aria-pressed="true"]{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 18%,var(--surface))}
+.numchip.wrong{border-color:var(--carry);background:var(--badbg)}
+.colbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.colbtns button{border:2px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-weight:700}
+.colbtns button.bad{border-color:var(--carry);background:var(--badbg)}
+.colbtns button.ok{border-color:var(--ok);background:var(--okbg)}
+.cell.errcol{outline:3px solid var(--carry);outline-offset:-3px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){.fin{transition:none}}
+@media (max-width:520px){.erritem{grid-template-columns:1fr} .keypad{grid-template-columns:repeat(5,1fr)} .keypad button.wide{grid-column:span 5} .levels{gap:6px} .lvl{font-size:.92rem}}
+
+/* Klammerprofi additions */
+h1 .br{color:var(--focus)}
+.term{font-size:clamp(1.6rem,6vw,2.4rem);font-weight:700;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0 4px;line-height:1.3}
+.term .bk{color:var(--focus)}
+.term .hot{background:color-mix(in srgb,var(--focus) 16%,transparent);border-radius:8px;padding:0 4px}
+.steps{display:grid;gap:6px;justify-content:center;margin:6px 0 4px}
+.sline{display:flex;align-items:center;gap:8px;font-size:clamp(1.3rem,5vw,1.9rem);font-weight:700;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.sline .eq{color:var(--muted);min-width:1em}
+.sline .bk{color:var(--focus)}
+.sline .done{color:var(--ok)}
+.ans{display:inline-flex;align-items:center;justify-content:center;min-width:3.2em;height:1.6em;padding:0 8px;border:2px dashed var(--muted);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ans.active{border:3px solid var(--focus)}
+.ans.bad{border-style:solid;border-color:var(--carry);background:var(--badbg);color:var(--carry)}
+.ans.sol{color:var(--focus);border-style:solid}
+.stepnote{text-align:center;color:var(--muted);font-size:.95rem;margin:0}
+.tomlines{display:grid;gap:6px;justify-content:center;margin:8px 0}
+.tomline{display:flex;gap:10px;align-items:center;font-size:clamp(1.2rem,4.6vw,1.7rem);font-weight:700;font-variant-numeric:tabular-nums}
+.tomline .lab{font-size:.8rem;font-weight:700;color:var(--muted);min-width:4.5em}
+.tomline.mark{outline:3px solid var(--carry);outline-offset:4px;border-radius:6px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.pair .term{background:var(--soft);border-radius:12px;padding:10px;margin:0;font-size:clamp(1.3rem,5vw,1.9rem)}
+/* input intro */
+.introbox h3{margin:0 0 6px;font-family:var(--f-head);font-weight:600;font-size:1.2rem}
+.intro{display:grid;gap:14px}
+.dice{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.die{width:64px;height:64px;border-radius:14px;background:var(--surface);border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums}
+.die b{font-size:1.5rem;line-height:1}
+.die small{font-size:.7rem;color:var(--muted)}
+.introbox{background:var(--soft);border-radius:14px;padding:14px 16px}
+.introbox p{margin:6px 0}
+.rulebox{border:3px solid var(--focus);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.rulebox b{font-family:var(--f-head);font-weight:600}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--ink)}
+.way{display:grid;gap:4px;justify-content:center;font-size:clamp(1.15rem,4.4vw,1.6rem);font-weight:700;font-variant-numeric:tabular-nums}
+.way .eq{color:var(--muted)}
+
+
+
+/* Überschlagsprofi additions */
+h1 .br{color:var(--focus)}
+.shop{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.shop td{padding:4px 2px;border-bottom:1px dashed var(--line)}
+.shop td.r{text-align:right;font-weight:700;white-space:nowrap}
+.shop tr.bud td{border-bottom:none;border-top:2px solid var(--ink);font-weight:700;padding-top:8px}
+.shop .ic{width:2em;font-size:1.25rem}
+.given{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+.steps{display:grid;gap:8px;justify-content:center;margin:6px 0 4px}
+.sline{display:flex;align-items:center;gap:8px;font-size:clamp(1.15rem,4.6vw,1.6rem);font-weight:700;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.sline .lab{font-size:.95rem;font-weight:400;color:var(--muted)}
+.sline .done{color:var(--ok)}
+.ans{display:inline-flex;align-items:center;justify-content:center;min-width:3.4em;height:1.6em;padding:0 8px;border:2px dashed var(--muted);border-radius:8px;background:var(--surface);color:var(--ink)}
+.ans.active{border:3px solid var(--focus)}
+.ans.bad{border-style:solid;border-color:var(--carry);background:var(--badbg);color:var(--carry)}
+.ans.sol{color:var(--focus);border-style:solid}
+.stepnote{text-align:center;color:var(--muted);font-size:.95rem;margin:0}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.prod{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;line-height:1.2}
+.prod .ic{font-size:1.9rem}
+.prod b{font-variant-numeric:tabular-nums}
+.prod[aria-pressed="true"]{border-color:var(--ok);background:var(--okbg)}
+.receipt{font-family:"Courier New",ui-monospace,monospace;background:#FFFDF6;color:#222;border:1px dashed #999;border-radius:6px;padding:12px 16px;max-width:360px;margin:0 auto 12px;font-variant-numeric:tabular-nums}
+.receipt .r{display:flex;justify-content:space-between;gap:12px}
+.receipt hr{border:0;border-top:1px dashed #999;margin:6px 0}
+.receipt .tot{font-weight:700;font-size:1.15rem}
+.tomlines{display:grid;gap:6px;justify-content:center;margin:8px 0}
+.tomline{display:flex;gap:10px;align-items:center;font-size:clamp(1.1rem,4.4vw,1.5rem);font-weight:700;font-variant-numeric:tabular-nums}
+.tomline .lab{font-size:.8rem;font-weight:700;color:var(--muted);min-width:4.5em}
+.tomline.mark{outline:3px solid var(--carry);outline-offset:4px;border-radius:6px}
+.introbox h3{margin:0 0 6px;font-family:var(--f-head);font-weight:600;font-size:1.2rem}
+.intro{display:grid;gap:14px}
+.introbox{background:var(--soft);border-radius:14px;padding:14px 16px}
+.introbox p{margin:6px 0}
+.rulebox{border:3px solid var(--focus);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.rulebox b{font-family:var(--f-head);font-weight:600}
+.rulebox ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots span.on{background:var(--ink)}
+.way{display:grid;gap:4px;justify-content:center;font-size:clamp(1.1rem,4.4vw,1.5rem);font-weight:700;font-variant-numeric:tabular-nums;margin:8px 0}
+.way .eq{color:var(--muted)}
+.way .ok{color:var(--ok)}
+.way .bad{color:var(--carry)}
+/* iPad: kein Zoom durch Doppeltippen; Zoomen mit zwei Fingern bleibt möglich und lässt sich zurücksetzen */
+html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+button,a,.cell,.choice,.tag,.card,.brick{touch-action:manipulation}
+#zoomfix{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:none;align-items:center;gap:6px;padding:12px 18px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);font:600 1.05rem var(--f-body);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#zoomfix.on{display:flex}
+.tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.tag{background:#FFD34D;color:#3A2A00;border-radius:6px 14px 14px 6px;padding:4px 14px;font-weight:700;font-variant-numeric:tabular-nums}
+.sentence{margin-top:12px;border:2px solid var(--ok);background:var(--okbg);border-radius:14px;padding:12px 14px}
+.sentence b.h{font-family:var(--f-head);font-weight:600;display:block;margin-bottom:4px;color:var(--ok)}
+
+/* ===== Farben und Look wie im Kosten-Detektiv ===== */
+:root{
+  --paper:#EEF1F6; --surface:#FFFFFF; --soft:#F3F5FA; --ink:#0B1442; --muted:#4E5677; --line:#CBD3E1;
+  --focus:#1C66C0; --ok:#22865A; --okbg:#DDF2E7; --carry:#C8423D; --badbg:#F9E1DF;
+  --navy:#020C45; --accent:#E8892B; --accent-ink:#1B1300; --blue-soft:#DCE8F7; --pro:#6B3FB0;
+  --f-head:"Lexend","Segoe UI",system-ui,sans-serif; --f-body:"Atkinson Hyperlegible","Segoe UI",Calibri,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#060B26; --surface:#0E1640; --soft:#141D4F; --ink:#EEF1FA; --muted:#A9B1D3; --line:#2B3672;
+  --focus:#6FA8F0; --ok:#4CC48A; --okbg:#123A2C; --carry:#F07A73; --badbg:#40181C;
+  --navy:#020722; --accent:#F3A04F; --blue-soft:#1A2A63; --pro:#B89AF0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#060B26; --surface:#0E1640; --soft:#141D4F; --ink:#EEF1FA; --muted:#A9B1D3; --line:#2B3672;
+  --focus:#6FA8F0; --ok:#4CC48A; --okbg:#123A2C; --carry:#F07A73; --badbg:#40181C;
+  --navy:#020722; --accent:#F3A04F; --blue-soft:#1A2A63; --pro:#B89AF0; color-scheme:dark}
+body{background:var(--paper);background-image:none;font-family:var(--f-body);-webkit-tap-highlight-color:transparent}
+header.kd{background:var(--navy);color:#fff;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.kd .hwrap{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+header.kd .brand{display:flex;flex-direction:column}
+header.kd .brand b{font-family:var(--f-head);font-weight:700;font-size:21px;letter-spacing:.2px}
+header.kd .brand span{font-size:13px;color:#8DB7EE}
+header.kd .route{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+header.kd .route button{display:flex;align-items:center;border:2px solid #34428F;background:transparent;color:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;font-family:var(--f-body)}
+header.kd .route button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+header.kd .hright{display:flex;gap:8px;align-items:center}
+header.kd .stars{background:transparent;border:1.5px solid #34428F;color:#fff}
+header.kd .reset{background:transparent;border:1.5px solid #34428F;color:#B9C6EE;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}
+.wrap{padding-top:16px}
+h2,h3,.lvl,.btn,.taskhead h2{font-family:var(--f-head)}
+.panel,.partner{border:1.5px solid var(--line);border-radius:14px;box-shadow:none}
+.btn{border-radius:999px;font-weight:700}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.tip{background:transparent;border:1.5px dashed var(--focus);color:var(--focus)}
+:root[data-theme="dark"] .btn.tip{background:transparent;color:var(--focus);border-color:var(--focus)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.tip{background:transparent;color:var(--focus);border-color:var(--focus)}}
+.tipcard{border:1.5px dashed var(--focus);background:var(--blue-soft);color:var(--ink)}
+:root[data-theme="dark"] .tipcard{background:var(--blue-soft);color:var(--ink);border-color:var(--focus)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tipcard{background:var(--blue-soft);color:var(--ink);border-color:var(--focus)}}
+.word,.introbox{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 12px 12px 0}
+.choice{border-width:2px;border-radius:12px}
+.seg[aria-pressed="true"]{background:var(--focus);border-color:var(--focus);color:#fff}
+.keypad button{background:var(--soft);border:2px solid var(--line)}
+.keypad button:active{background:var(--accent);color:var(--accent-ink)}
+.chip{font-family:var(--f-head)}
+.stepnav .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.rulebox{border-color:var(--focus)}
+.sentence{border-radius:12px}
+.svdone{margin-top:16px;border-color:var(--ok);text-align:center}.svdone b{font-size:1.5rem;color:var(--ok)}.choice:disabled{opacity:1;cursor:default}.gate{border:3px solid #C8423D;background:#FDECEC;color:#3A0D0B;border-radius:16px;padding:18px;text-align:center}.gate .gsig{font-size:54px;line-height:1}.gate h3{color:#B42318;margin:6px 0 8px;font-size:1.3rem}.gate .gq{font-weight:700}.codebox{display:inline-flex;flex-direction:column;align-items:center;background:#111;color:#FFC94D;border-radius:12px;padding:6px 22px;margin-top:6px;font-family:ui-monospace,Menlo,monospace}.codebox small{font-size:.7rem;letter-spacing:2px;color:#9a9a9a}.codebox span{font-size:2rem;letter-spacing:4px}.codepad{max-width:420px}.codepad button{min-height:52px}.gaterow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}.rulebox .starts{color:var(--muted);margin-top:8px}.rulebox .btn{margin-top:10px}
+.bonus{margin-top:18px;border:3px solid var(--orange);border-radius:16px;padding:14px 16px;background:color-mix(in srgb,var(--orange) 7%,var(--surface))}
+.bonus h3{margin:0 0 4px;font-family:var(--f-head)}
+.bzrank{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;margin:4px 0 8px}
+.wall{display:flex;flex-direction:column;align-items:center;gap:6px;margin:12px 0 4px}
+.wrow{display:flex;gap:6px}
+.brick{width:68px;height:48px;border-radius:8px;border:2px solid #B9542A;background:#F6D9C6;font-size:1.35rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
+.brick.hid{background:var(--surface);border-style:dashed;border-color:var(--muted);cursor:pointer}
+.brick.hid.active{border:3px solid var(--focus)}
+.brick.bad{background:var(--badbg);border-color:var(--carry);border-style:solid;color:var(--carry)}
+.brick.ok{background:var(--okbg);border-color:var(--ok);border-style:solid;color:var(--ok)}
+.rulestrip{display:grid;gap:4px;margin:0 0 12px;padding:8px 12px;border-radius:10px;background:var(--blue-soft,#DCE8F7);font-size:.95rem;line-height:1.35}
+.choice.sel{border-color:var(--focus);background:color-mix(in srgb,var(--focus) 12%,var(--surface));font-weight:700}
+.choice:disabled{cursor:default;opacity:1}
+</style><style>
+.cell.sub{color:var(--ink)}
+.colsteps{display:grid;gap:6px;margin:8px 0;font-variant-numeric:tabular-nums}
+.colsteps div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 14px}
+.topic{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;min-height:64px}
+.topic small{font-weight:400;color:var(--muted)}
+.topic .mod{font-size:.8rem;font-weight:800;color:var(--focus)}
+.topic[aria-pressed="true"]{border-color:var(--focus);box-shadow:0 0 0 2px var(--focus) inset}
+.modh{font-weight:800;margin:6px 0 6px;color:var(--muted);font-size:.9rem}
+.term3{font-size:clamp(1.4rem,5.5vw,2.1rem);font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.term3 .hl{color:var(--focus);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.mixres{display:grid;gap:8px;margin:12px 0}
+.mixres div{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.mixres .ok{color:var(--ok);font-weight:800}.mixres .bad{color:var(--carry);font-weight:800}
+.mixbar{display:flex;gap:6px;margin:0 0 12px}
+.mixbar span{flex:1;height:10px;border-radius:6px;background:var(--line)}
+.mixbar span.ok{background:var(--ok)}.mixbar span.bad{background:var(--carry)}.mixbar span.cur{background:var(--focus)}
+</style>
+</head>
+<body>
+<header class="kd">
+  <div class="hwrap">
+    <div class="brand"><b id="apptitle"></b><span id="appsub"></span></div>
+    <nav class="route" role="tablist" id="tabs" aria-label="Bereiche"></nav>
+    <div class="hright">
+      <div class="stars" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17.4l-6.1 3.4 1.4-6.7-5-4.6 6.8-.8z"/></svg><span id="starcount">0</span></div>
+      <button class="reset" id="langbtn" type="button"></button>
+      <button class="reset" id="resetbtn" type="button"></button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <main id="view"></main>
+</div>
+<script>
+"use strict";
+/* Fit für die Klassenarbeit – Kapitel 2: Natürliche Zahlen addieren und subtrahieren (Dreifach Mathe 5)
+   Aufbau wie Rechenprofi / Subtraktionsprofi / Reicht unser Geld?: Stufen orange, pink, lila, Sterne, Partnermodus, Deutsch/Türkisch */
+const DEFAULT_LANG = "de";
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const MINUS = "−", HOLE = "□";
+const PLACES = { de: ["Einer", "Zehner", "Hunderter", "Tausender", "Zehntausender", "Hunderttausender"], tr: ["birler", "onlar", "yüzler", "binler", "on binler", "yüz binler"] };
+const ABBR = { de: ["E", "Z", "H", "T", "ZT", "HT"], tr: ["B", "O", "Y", "Bn", "OB", "YB"] };
+const TOPICS = ["k1", "k2", "k3", "k4", "k5", "k6", "k7"];
+const MOD = { k1: "A", k2: "A", k3: "A", k4: "B", k5: "B", k6: "C", k7: "D" };
+const PAGES = { A: "34–37", B: "38–41", C: "42–45", D: "46–49" };
+
+/* ======================= texts ======================= */
+const T = {
+ de: {
+  title: "Fit für die Klassenarbeit", sub: "Addieren und Subtrahieren", other: "Türkçe", reset: "Neu starten", reset2: "Wirklich? Nochmal tippen",
+  tabs: ["Start", "Üben", "Test-Mix", "Merkzettel", "Tippkarten"],
+  lv: [["orange", "Ich übe noch"], ["pink", "Ich kann es gut"], ["lila", "Ich will es schwer"]],
+  solvedN: n => `${n} gelöst`,
+  mod: m => `Modul ${m}`, page: m => `Buch S. ${PAGES[m]}`,
+  tn: { k1: "Kopfrechnen und Fachbegriffe", k2: "Überschlagen", k3: "Probe mit der Umkehraufgabe", k4: "Vorteilhaft rechnen", k5: "Klammerregel", k6: "Schriftlich addieren", k7: "Schriftlich subtrahieren" },
+  modH: { A: "Modul A: Kopfrechnen, Überschlag, Probe", B: "Modul B: Rechengesetze und Klammern", C: "Modul C: Schriftlich addieren", D: "Modul D: Schriftlich subtrahieren" },
+  pickTopic: "Wähle ein Thema:",
+  check: "Prüfen", tip: "Tipp", next: "Nächste Aufgabe", show: "Lösung zeigen", del: "Löschen",
+  ok: ["Richtig! Super gerechnet.", "Klasse, alles richtig!", "Genau! Weiter so.", "Richtig! Das sitzt."],
+  stepOk: "Richtig! Weiter mit der nächsten Zeile.",
+  bad: "Noch nicht ganz. Prüfe deine Rechnung noch einmal.", bad2: "Schau dir den Tipp an oder lass dir die Lösung zeigen.",
+  badGrid: "Noch nicht ganz. Die rot markierten Kästchen stimmen nicht.", badChoice: "Das stimmt noch nicht. Versuche es noch einmal.",
+  empty: "Gib zuerst eine Zahl ein.", emptyGrid: "Fülle zuerst die Ergebniszeile aus.",
+  solShown: "Hier ist die Lösung. Vergleiche sie mit deiner Rechnung im Heft.",
+  whyTitle: "So rechnest du diese Spalte:",
+  carryWord: "Übertrag",
+  colAdd: (pl, parts, tot, r, cout, pln) => `<b>${pl}:</b> ${parts} = ${tot}. Schreibe <b>${r}</b>` + (cout ? `, Übertrag <b>${cout}</b> zu den ${pln}.` : "."),
+  colSub: (pl, parts, s, target, r, cout) => `<b>${pl}:</b> ${parts} = ${s}. Ergänze bis ${target}: Es fehlen <b>${r}</b>` + (cout ? `, Übertrag <b>${cout}</b>.` : "."),
+  carryIn: c => ` + ${c} (Übertrag)`,
+  colHelp: pl => `Du rechnest jetzt die Spalte der <b>${pl}</b>.`,
+  /* instructions */
+  iMiss: "Ergänze die fehlende Zahl. Rechne im Kopf.",
+  iTerm: "Wie heißt die markierte Zahl? Wähle den Fachbegriff.",
+  iRound: pl => `Überschlage das Ergebnis. Runde jede Zahl nach der Rundungsregel auf ${pl} und rechne dann mit den gerundeten Zahlen.`,
+  iProbe: "Rechne die Probe mit der Umkehraufgabe.", iProbeQ: "Ist die Aufgabe richtig gelöst?",
+  iFix: "Rechne die Aufgabe richtig.",
+  iPair: "Rechne vorteilhaft. Welche Zahlen fasst du zuerst zusammen?", iPairGo: "Rechne jetzt in Schritten.",
+  iKl: "Beachte die Klammerregel. Rechne Schritt für Schritt.",
+  iKlSet: v => `Wo müssen die Klammern stehen, damit das Ergebnis ${v} ist?`,
+  iKlCmp: "Rechne beide Aufgaben. Sind die Ergebnisse gleich?",
+  iAdd: "Addiere schriftlich. Rechne zuerst im Heft. Tippe dann das Ergebnis von rechts nach links ein. Überträge kannst du oben eintragen.",
+  iSub: "Subtrahiere schriftlich. Rechne zuerst im Heft. Tippe dann das Ergebnis von rechts nach links ein. Überträge kannst du oben eintragen.",
+  iSubProbe: "Mache jetzt die Probe: Addiere das Ergebnis und alle Zahlen, die du abgezogen hast.",
+  yesOk: "Ja, richtig gelöst", noBad: "Nein, falsch gelöst",
+  same: "gleich", notSame: "nicht gleich",
+  terms: { s1: "Summand", sum: "Wert der Summe", min: "Minuend", sub: "Subtrahend", diff: "Wert der Differenz" },
+  labProbe: "Probe:", labUe: "Überschlag:", labRight: "Richtig:",
+  /* tips */
+  tips: {
+   miss: ["Überlege: Welche Zahl fehlt? Nutze die Umkehraufgabe.", (a) => a],
+   term: ["Bei Plus: Summand + Summand = Wert der Summe. Bei Minus: Minuend − Subtrahend = Wert der Differenz.", () => "Die erste Zahl bei Minus ist der Minuend, die Zahl, die abgezogen wird, ist der Subtrahend."],
+   round: ["Rundungsregel: Ist die Ziffer rechts neben der Rundungsstelle 0, 1, 2, 3 oder 4, rundest du ab. Bei 5, 6, 7, 8 oder 9 rundest du auf.", (n, d, u) => `${fmt(n)} liegt zwischen ${fmt(d)} und ${fmt(u)}.`],
+   rsum: ["Rechne jetzt nur mit den gerundeten Zahlen.", () => ""],
+   probe: ["Die Umkehraufgabe von Minus ist Plus, die Umkehraufgabe von Plus ist Minus.", () => "Kommt bei der Probe die Ausgangszahl heraus, ist die Aufgabe richtig."],
+   pq: ["Vergleiche das Ergebnis der Probe mit der Zahl am Anfang der Aufgabe.", () => ""],
+   pair: ["Suche zwei Zahlen, die zusammen eine glatte Zahl ergeben, zum Beispiel 30, 100 oder 200.", () => "Achte auf die Einer: 8 und 2, 7 und 3, 5 und 5 ergeben 10."],
+   psum: ["Rechne zuerst die Zahlen, die zusammen eine glatte Zahl ergeben.", () => ""],
+   kl: ["Was in der Klammer steht, rechnest du zuerst. Sonst rechnest du von links nach rechts.", () => ""],
+   klset: ["Rechne jede Möglichkeit im Kopf aus. Die Klammer zuerst.", () => ""],
+   grid: ["Beginne rechts bei den Einern. Schreibe die Ziffer unten hin und den Übertrag in die nächste Spalte.", null],
+   gridSub: ["Beginne rechts bei den Einern. Addiere die unteren Ziffern und ergänze bis zur oberen Ziffer. Reicht es nicht, ergänze bis zur nächsten passenden Zahl mit 1 davor (zum Beispiel 18) und schreibe den Übertrag 1 in die nächste Spalte.", null],
+  },
+  tipStep: v => `Die gesuchte Zahl ist <b>${fmt(v)}</b>. Tippe sie ein und prüfe.`,
+  /* partner */
+  pTitle: "Partnerarbeit", pOn: "Zu zweit", pOff: "Allein", pNames: "Namen", pA: "Person 1", pB: "Person 2",
+  pTurn: (a, b) => `<b>${a}</b> rechnet · <b>${b}</b> prüft und erklärt`,
+  pSwap: (a, b) => `Wechselt jetzt: <b>${a}</b> rechnet, <b>${b}</b> prüft.`,
+  pDiscuss: "Besprecht kurz:", pPm: { k1: "Wie heißen die Zahlen in der Aufgabe?", k2: "Warum ist das Ergebnis nur ungefähr?", k3: "Wie geht die Umkehraufgabe?", k4: "Warum habt ihr diese Zahlen zuerst zusammengefasst?", k5: "Was habt ihr zuerst gerechnet und warum?", k6: "Wo gab es einen Übertrag?", k7: "Wie habt ihr ergänzt? Stimmt die Probe?" },
+  /* intro */
+  inTitle: "So übst du für die Klassenarbeit",
+  inSteps: ["Wähle unter <b>Üben</b> ein Thema. Die Themen sind nach den Modulen A bis D sortiert, wie im Buch.", "Wähle deine Farbe: <b>orange</b>, <b>pink</b> oder <b>lila</b>. Du kannst jederzeit wechseln.", "Rechne jede Aufgabe zuerst <b>ordentlich im Heft</b>. Tippe dann das Ergebnis ein und prüfe.", "Im <b>Test-Mix</b> bekommst du eine Aufgabe zu jedem Thema. Am Ende siehst du, welches Modul du noch üben solltest."],
+  inRules: "Ordentlich im Heft: Seite und Nummer an den Rand · eine Ziffer pro Kästchen · Einer unter Einer · Übertrag klein über den Strich · Ergebnis doppelt unterstreichen",
+  inGo: "Los geht's", inMix: "Zum Test-Mix",
+  /* mix */
+  mixTitle: "Test-Mix: Wie in der Klassenarbeit", mixIntro: "Du bekommst 7 Aufgaben, zu jedem Thema eine. Rechne zuerst im Heft, wie in der Klassenarbeit. Im Test gibt es keine Tipps. Wähle zuerst die Farbe:",
+  mixOf: (i, n) => `Aufgabe ${i} von ${n}`, mixDone: "Dein Ergebnis", mixOk: "ohne Hilfe richtig", mixBad: "üben",
+  mixAdvice: list => list.length ? `Übe noch: <b>${list.join(", ")}</b>. Die Aufgaben findest du auf der Modul-Folie und im Buch.` : "Super! Du hast alles ohne Hilfe gelöst. Probiere die nächste Farbe.",
+  mixNew: "Neuer Test-Mix", mixPractice: "Zum Üben",
+  upMsg: c => `Stark! 5 Aufgaben hintereinander ohne Hilfe richtig. Probiere jetzt ${c}.`, upGo: c => `Weiter mit ${c}`, upStay: "Noch hier bleiben",
+  /* merk */
+  merkTitle: "Merkzettel: Kapitel 2",
+  merk: [
+   ["Fachbegriffe", "Summand + Summand = Wert der Summe · Minuend − Subtrahend = Wert der Differenz"],
+   ["Überschlagen", "Runde die Zahlen nach der Rundungsregel und rechne mit den gerundeten Zahlen. So siehst du, ob dein Ergebnis ungefähr stimmt."],
+   ["Probe", "Die Umkehraufgabe von Minus ist Plus: 48 − 17 = 31, Probe 31 + 17 = 48. Die Umkehraufgabe von Plus ist Minus."],
+   ["Vorteilhaft rechnen", "Beim Addieren darfst du vertauschen und anders zusammenfassen: 18 + 27 + 12 = (18 + 12) + 27 = 30 + 27 = 57. Beim Subtrahieren nicht!"],
+   ["Klammerregel", "Was in der Klammer steht, rechnest du zuerst. Sonst rechnest du von links nach rechts."],
+   ["Schriftlich addieren", "Stellengerecht untereinander schreiben. Rechts beginnen. Ist eine Summe 10 oder größer, schreibe den Übertrag in die nächste Spalte."],
+   ["Schriftlich subtrahieren", "Stellengerecht untereinander schreiben. Rechts beginnen und von unten nach oben ergänzen. Übertrag in die nächste Spalte. Probe mit Plus."],
+  ],
+  errTitle: "Typische Fehler",
+  errs: [["Zahlen nicht stellengerecht untereinander", "Einer unter Einer, Zehner unter Zehner!"], ["Übertrag vergessen", "Übertrag klein über den Strich schreiben und mitrechnen."], ["Bei Minus vertauscht", "Beim Subtrahieren darfst du nicht vertauschen."], ["Klammer zu spät gerechnet", "Die Klammer immer zuerst."]],
+  cardsTitle: "Tippkarten", tapHint: "Tippen zum Umdrehen",
+  cards: [
+   ["Wie heißen die Zahlen bei Plus?", "Summand + Summand = Wert der Summe<br>Beispiel: 23 + 7 = 30"],
+   ["Wie heißen die Zahlen bei Minus?", "Minuend − Subtrahend = Wert der Differenz<br>Beispiel: 50 − 8 = 42"],
+   ["Wie runde ich?", "0, 1, 2, 3, 4: abrunden<br>5, 6, 7, 8, 9: aufrunden<br>68 ≈ 70, 31 ≈ 30"],
+   ["Wie geht die Probe?", "48 − 17 = 31<br>Probe: 31 + 17 = 48 ✓"],
+   ["Wie rechne ich vorteilhaft?", "18 + 27 + 12<br>= 18 + 12 + 27<br>= 30 + 27 = 57"],
+   ["Was gilt bei Klammern?", "Klammer zuerst!<br>38 − (12 − 8) = 38 − 4 = 34"],
+   ["Wie subtrahiere ich schriftlich?", "Von unten nach oben ergänzen:<br>8 + 7 = 15, bis 16 fehlt 1<br>Übertrag 1 in die nächste Spalte"],
+  ],
+ },
+ tr: {
+  title: "Sınava hazırım", sub: "Toplama ve çıkarma", other: "Deutsch", reset: "Yeniden başla", reset2: "Emin misin? Tekrar dokun",
+  tabs: ["Başla", "Alıştırma", "Karışık test", "Kurallar", "İpucu kartları"],
+  lv: [["turuncu", "Daha alıştırma yapıyorum"], ["pembe", "İyi yapabiliyorum"], ["mor", "Zor olsun istiyorum"]],
+  solvedN: n => `${n} çözüldü`,
+  mod: m => `Modül ${m}`, page: m => `Kitap s. ${PAGES[m]}`,
+  tn: { k1: "Zihinden hesap ve terimler", k2: "Yuvarlayarak tahmin", k3: "Ters işlemle sağlama", k4: "Kolay yoldan hesaplama", k5: "Parantez kuralı", k6: "Alt alta toplama", k7: "Alt alta çıkarma" },
+  modH: { A: "Modül A: Zihinden hesap, tahmin, sağlama", B: "Modül B: Hesap kuralları ve parantez", C: "Modül C: Alt alta toplama", D: "Modül D: Alt alta çıkarma" },
+  pickTopic: "Bir konu seç:",
+  check: "Kontrol et", tip: "İpucu", next: "Sonraki soru", show: "Çözümü göster", del: "Sil",
+  ok: ["Doğru! Harika hesapladın.", "Süper, hepsi doğru!", "Aynen! Devam et.", "Doğru! Bunu biliyorsun."],
+  stepOk: "Doğru! Sonraki satıra geç.",
+  bad: "Henüz tam değil. Hesabını tekrar kontrol et.", bad2: "İpucuna bak veya çözümü göster.",
+  badGrid: "Henüz tam değil. Kırmızı kutular doğru değil.", badChoice: "Bu henüz doğru değil. Tekrar dene.",
+  empty: "Önce bir sayı gir.", emptyGrid: "Önce sonuç satırını doldur.",
+  solShown: "İşte çözüm. Defterindeki hesapla karşılaştır.",
+  whyTitle: "Bu sütunu şöyle hesaplarsın:",
+  carryWord: "Elde",
+  colAdd: (pl, parts, tot, r, cout, pln) => `<b>${pl}:</b> ${parts} = ${tot}. <b>${r}</b> yaz` + (cout ? `, <b>${cout}</b> elde ${pln} basamağına.` : "."),
+  colSub: (pl, parts, s, target, r, cout) => `<b>${pl}:</b> ${parts} = ${s}. ${target}'e tamamla: <b>${r}</b> eksik` + (cout ? `, elde <b>${cout}</b>.` : "."),
+  carryIn: c => ` + ${c} (elde)`,
+  colHelp: pl => `Şimdi <b>${pl}</b> sütununu hesaplıyorsun.`,
+  iMiss: "Eksik sayıyı bul. Zihinden hesapla.",
+  iTerm: "İşaretli sayının adı ne? Terimi seç.",
+  iRound: pl => `Sonucu tahmin et. Her sayıyı yuvarlama kuralına göre ${pl} basamağına yuvarla, sonra yuvarlanmış sayılarla hesapla.`,
+  iProbe: "Ters işlemle sağlamasını yap.", iProbeQ: "İşlem doğru çözülmüş mü?",
+  iFix: "İşlemi doğru hesapla.",
+  iPair: "Kolay yoldan hesapla. Önce hangi sayıları birleştirirsin?", iPairGo: "Şimdi adım adım hesapla.",
+  iKl: "Parantez kuralına dikkat et. Adım adım hesapla.",
+  iKlSet: v => `Sonucun ${v} olması için parantez nerede olmalı?`,
+  iKlCmp: "İki işlemi de hesapla. Sonuçlar aynı mı?",
+  iAdd: "Alt alta topla. Önce defterinde hesapla. Sonra sonucu sağdan sola yaz. Eldeyi yukarıya yazabilirsin.",
+  iSub: "Alt alta çıkar. Önce defterinde hesapla. Sonra sonucu sağdan sola yaz. Eldeyi yukarıya yazabilirsin.",
+  iSubProbe: "Şimdi sağlamasını yap: Sonucu ve çıkardığın bütün sayıları topla.",
+  yesOk: "Evet, doğru çözülmüş", noBad: "Hayır, yanlış çözülmüş",
+  same: "aynı", notSame: "aynı değil",
+  terms: { s1: "Toplanan", sum: "Toplam", min: "Eksilen", sub: "Çıkan", diff: "Fark" },
+  labProbe: "Sağlama:", labUe: "Tahmin:", labRight: "Doğrusu:",
+  tips: {
+   miss: ["Düşün: Hangi sayı eksik? Ters işlemi kullan.", (a) => a],
+   term: ["Toplamada: toplanan + toplanan = toplam. Çıkarmada: eksilen − çıkan = fark.", () => "Çıkarmada ilk sayı eksilen, çıkarılan sayı çıkandır."],
+   round: ["Yuvarlama kuralı: Yuvarlanan basamağın sağındaki rakam 0, 1, 2, 3 veya 4 ise aşağı yuvarla. 5, 6, 7, 8 veya 9 ise yukarı yuvarla.", (n, d, u) => `${fmt(n)} sayısı ${fmt(d)} ile ${fmt(u)} arasında.`],
+   rsum: ["Şimdi sadece yuvarlanmış sayılarla hesapla.", () => ""],
+   probe: ["Çıkarmanın ters işlemi toplama, toplamanın ters işlemi çıkarmadır.", () => "Sağlamada baştaki sayı çıkarsa işlem doğrudur."],
+   pq: ["Sağlamanın sonucunu işlemin başındaki sayıyla karşılaştır.", () => ""],
+   pair: ["Birlikte düz bir sayı veren iki sayı ara, örneğin 30, 100 veya 200.", () => "Birlere bak: 8 ve 2, 7 ve 3, 5 ve 5 birlikte 10 eder."],
+   psum: ["Önce birlikte düz sayı veren sayıları hesapla.", () => ""],
+   kl: ["Parantezin içini önce hesaplarsın. Yoksa soldan sağa hesaplarsın.", () => ""],
+   klset: ["Her seçeneği zihinden hesapla. Önce parantez.", () => ""],
+   grid: ["Sağdan, birlerden başla. Rakamı aşağıya, eldeyi bir sonraki sütuna yaz.", null],
+   gridSub: ["Sağdan, birlerden başla. Alttaki rakamları topla ve üstteki rakama tamamla. Yetmezse başında 1 olan sayıya tamamla (örneğin 18) ve 1 eldeyi bir sonraki sütuna yaz.", null],
+  },
+  tipStep: v => `Aranan sayı <b>${fmt(v)}</b>. Yaz ve kontrol et.`,
+  pTitle: "İkili çalışma", pOn: "İki kişi", pOff: "Tek", pNames: "İsimler", pA: "Kişi 1", pB: "Kişi 2",
+  pTurn: (a, b) => `<b>${a}</b> hesaplıyor · <b>${b}</b> kontrol edip açıklıyor`,
+  pSwap: (a, b) => `Şimdi değişin: <b>${a}</b> hesaplıyor, <b>${b}</b> kontrol ediyor.`,
+  pDiscuss: "Kısaca konuşun:", pPm: { k1: "İşlemdeki sayıların adları ne?", k2: "Sonuç neden sadece yaklaşık?", k3: "Ters işlem nasıl?", k4: "Neden önce bu sayıları birleştirdiniz?", k5: "Önce neyi hesapladınız ve neden?", k6: "Nerede elde vardı?", k7: "Nasıl tamamladınız? Sağlama doğru mu?" },
+  inTitle: "Sınava böyle hazırlanırsın",
+  inSteps: ["<b>Alıştırma</b> bölümünde bir konu seç. Konular kitaptaki gibi A'dan D'ye modüllere ayrılmıştır.", "Rengini seç: <b>turuncu</b>, <b>pembe</b> veya <b>mor</b>. İstediğin zaman değiştirebilirsin.", "Her soruyu önce <b>defterine düzenli</b> yaz ve hesapla. Sonra sonucu yaz ve kontrol et.", "<b>Karışık test</b>te her konudan bir soru gelir. Sonunda hangi modülü daha çalışman gerektiğini görürsün."],
+  inRules: "Defterde düzenli: sayfa ve numara kenara · her kareye bir rakam · birler birlerin altına · elde küçük, çizginin üstüne · sonucun altını iki kez çiz",
+  inGo: "Haydi başla", inMix: "Karışık teste",
+  mixTitle: "Karışık test: Sınavdaki gibi", mixIntro: "Her konudan bir tane, toplam 7 soru alırsın. Sınavdaki gibi önce defterinde hesapla. Testte ipucu yok. Önce rengi seç:",
+  mixOf: (i, n) => `Soru ${i} / ${n}`, mixDone: "Sonucun", mixOk: "yardımsız doğru", mixBad: "çalış",
+  mixAdvice: list => list.length ? `Şunları daha çalış: <b>${list.join(", ")}</b>. Soruları modül slaytında ve kitapta bulursun.` : "Süper! Hepsini yardımsız çözdün. Bir sonraki rengi dene.",
+  mixNew: "Yeni karışık test", mixPractice: "Alıştırmaya",
+  upMsg: c => `Harika! Arka arkaya 5 soruyu yardımsız çözdün. Şimdi ${c} dene.`, upGo: c => `${c} ile devam`, upStay: "Burada kal",
+  merkTitle: "Kurallar: 2. bölüm",
+  merk: [
+   ["Terimler", "Toplanan + toplanan = toplam · Eksilen − çıkan = fark"],
+   ["Tahmin", "Sayıları yuvarlama kuralına göre yuvarla ve yuvarlanmış sayılarla hesapla. Böylece sonucunun yaklaşık doğru olup olmadığını görürsün."],
+   ["Sağlama", "Çıkarmanın ters işlemi toplamadır: 48 − 17 = 31, sağlama 31 + 17 = 48. Toplamanın ters işlemi çıkarmadır."],
+   ["Kolay yoldan", "Toplamada yer değiştirebilir ve farklı gruplayabilirsin: 18 + 27 + 12 = (18 + 12) + 27 = 30 + 27 = 57. Çıkarmada olmaz!"],
+   ["Parantez kuralı", "Parantezin içini önce hesaplarsın. Yoksa soldan sağa hesaplarsın."],
+   ["Alt alta toplama", "Basamakları alt alta yaz. Sağdan başla. Toplam 10 veya daha büyükse eldeyi bir sonraki sütuna yaz."],
+   ["Alt alta çıkarma", "Basamakları alt alta yaz. Sağdan başla ve aşağıdan yukarıya tamamla. Eldeyi bir sonraki sütuna yaz. Toplama ile sağla."],
+  ],
+  errTitle: "Sık yapılan hatalar",
+  errs: [["Sayılar basamaklara göre alt alta değil", "Birler birlerin, onlar onların altına!"], ["Elde unutuldu", "Eldeyi küçük yaz ve hesaba kat."], ["Çıkarmada yer değiştirildi", "Çıkarmada yer değiştiremezsin."], ["Parantez geç hesaplandı", "Parantez her zaman önce."]],
+  cardsTitle: "İpucu kartları", tapHint: "Çevirmek için dokun",
+  cards: [
+   ["Toplamada sayıların adı?", "Toplanan + toplanan = toplam<br>Örnek: 23 + 7 = 30"],
+   ["Çıkarmada sayıların adı?", "Eksilen − çıkan = fark<br>Örnek: 50 − 8 = 42"],
+   ["Nasıl yuvarlarım?", "0, 1, 2, 3, 4: aşağı<br>5, 6, 7, 8, 9: yukarı<br>68 ≈ 70, 31 ≈ 30"],
+   ["Sağlama nasıl yapılır?", "48 − 17 = 31<br>Sağlama: 31 + 17 = 48 ✓"],
+   ["Kolay yoldan nasıl?", "18 + 27 + 12<br>= 18 + 12 + 27<br>= 30 + 27 = 57"],
+   ["Parantezde kural?", "Önce parantez!<br>38 − (12 − 8) = 38 − 4 = 34"],
+   ["Alt alta nasıl çıkarırım?", "Aşağıdan yukarıya tamamla:<br>8 + 7 = 15, 16'ya 1 eksik<br>1 elde sonraki sütuna"],
+  ],
+ }
+};
+const PL10 = { de: { 10: "Zehner", 100: "Hunderter", 1000: "Tausender" }, tr: { 10: "onlar", 100: "yüzler", 1000: "binler" } };
+
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
+let lang = store.get("kt-lang", null) || DEFAULT_LANG;
+const L = () => T[lang];
+
+/* ======================= math ======================= */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
+const dig = (n, p) => Math.floor(n / 10 ** p) % 10, len = n => String(n).length;
+const sum = a => a.reduce((x, y) => x + y, 0);
+const rr = (n, s) => Math.round(n / s) * s; /* Rundungsregel (5 aufrunden) */
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function calcAdd(nums) {
+  const result = sum(nums); const cols = []; let c = 0;
+  for (let p = 0; p < len(result); p++) { const ds = nums.filter(n => len(n) > p).map(n => dig(n, p)); const tot = sum(ds) + c; cols.push({ p, ds, cin: c, tot, r: tot % 10, cout: Math.floor(tot / 10) }); c = Math.floor(tot / 10) }
+  return { result, cols };
+}
+function calcSub(a, subs) {
+  const W = len(a), cols = []; let cin = 0;
+  for (let p = 0; p < W; p++) { const ds = subs.map(s => p < len(s) ? dig(s, p) : null).filter(x => x !== null); const s = sum(ds) + cin, t = dig(a, p), r = ((t - s) % 10 + 10) % 10, cout = (s + r - t) / 10; cols.push({ p, ds, cin, s, t, r, cout, target: s + r }); cin = cout }
+  return { result: a - sum(subs), cols };
+}
+
+/* ======================= generators ======================= */
+/* each task: { topic, phases: [ {type:"steps", instr, lines:[{h, value}]} | {type:"grid", kind, nums|a,subs, instr} | {type:"choice", instr, opts:[{t, ok}]} ], head? } */
+const S = (instr, lines, head) => ({ type: "steps", instr, lines, head });
+const line = (h, value, tip) => ({ h, value, tip });
+function genK1(lv) {
+  /* fehlende Zahl ergänzen, dann Fachbegriff (wie Zwischentest Nr. 1) */
+  let a, b, op, miss;
+  for (let g = 0; g < 500; g++) {
+    op = pick(["+", "-"]);
+    if (lv === 1) { a = rnd(12, 79); b = rnd(5, 39); }
+    else if (lv === 2) { a = rnd(12, 79) * 10; b = rnd(5, 39) * 10; }
+    else { a = rnd(120, 890); b = rnd(35, 480); }
+    if (op === "-" && b >= a) continue; if (op === "+" && a + b > (lv === 3 ? 1500 : lv === 2 ? 1000 : 100)) continue;
+    break;
+  }
+  const c = op === "+" ? a + b : a - b; miss = rnd(0, 2);
+  const parts = [a, b, c].map((v, i) => i === miss ? HOLE : fmt(v));
+  const sign = op === "+" ? "+" : MINUS;
+  const termTxt = `${parts[0]} ${sign} ${parts[1]} = ${parts[2]}`;
+  const value = [a, b, c][miss];
+  const tipB = miss === 2 ? `${fmt(a)} ${sign} ${fmt(b)} = ?` : op === "+" ? (miss === 0 ? `${fmt(c)} ${MINUS} ${fmt(b)} = ?` : `${fmt(c)} ${MINUS} ${fmt(a)} = ?`) : (miss === 0 ? `${fmt(c)} + ${fmt(b)} = ?` : `${fmt(a)} ${MINUS} ${fmt(c)} = ?`);
+  const key = op === "+" ? ["s1", "s1", "sum"][miss] : ["min", "sub", "diff"][miss];
+  const full = [a, b, c].map((v, i) => i === miss ? `<span class="hl">${fmt(v)}</span>` : fmt(v));
+  const opts = shuffle(["s1", "sum", "min", "sub", "diff"].map(k => ({ k, ok: k === key })));
+  return { topic: "k1", phases: [
+    S("iMiss", [line(termTxt, value, tipB)]),
+    { type: "choice", instr: "iTerm", head: `${full[0]} ${sign} ${full[1]} = ${full[2]}`, opts },
+  ] };
+}
+function genK2(lv) {
+  const s = lv === 1 ? 10 : lv === 2 ? 100 : 1000;
+  let nums, op;
+  for (let g = 0; g < 500; g++) {
+    op = lv === 3 && Math.random() < .5 ? "+3" : pick(["+", "-"]);
+    const lo = s * 1.2, hi = s * 9.5;
+    nums = op === "+3" ? [rnd(lo, hi), rnd(lo, hi), rnd(lo, hi)] : [rnd(lo, hi), rnd(lo, hi)];
+    nums = nums.map(Math.round);
+    if (nums.some(n => n % s === 0 || (n % s) / (s / 10) === 5 && false)) continue;
+    if (op === "-") { nums.sort((x, y) => y - x); if (rr(nums[0], s) - rr(nums[1], s) <= 0) continue }
+    break;
+  }
+  const rs = nums.map(n => rr(n, s)), sg = op === "-" ? MINUS : "+";
+  const res = op === "-" ? rs[0] - rs[1] : sum(rs);
+  const lines = nums.map(n => line(`${fmt(n)} ≈ ${HOLE}`, rr(n, s), { round: [n, Math.floor(n / s) * s, Math.ceil(n / s) * s] }));
+  lines.push(line(`<span class="lab">${L().labUe}</span> ${rs.map(fmt).join(` ${sg} `)} = ${HOLE}`, res, "rsum"));
+  return { topic: "k2", s, head: nums.map(fmt).join(` ${sg} `), phases: [S("iRound", lines)] };
+}
+function genK3(lv) {
+  const op = pick(["+", "-"]); let a, b;
+  if (lv === 1) { a = rnd(30, 99); b = rnd(11, 29) } else if (lv === 2) { a = rnd(300, 999); b = rnd(110, 290) } else { a = rnd(3000, 9999); b = rnd(1100, 2900) }
+  const right = op === "+" ? a + b : a - b;
+  const wrong = Math.random() < .5;
+  let shown = wrong ? right + pick([10, -10, 1, -1, lv > 1 ? 100 : 9, lv > 1 ? -100 : -9]) : right; if (shown <= 0) shown = right + 10;
+  const sg = op === "+" ? "+" : MINUS, isg = op === "+" ? MINUS : "+";
+  const probeV = op === "+" ? shown - b : shown + b;
+  const phases = [
+    S("iProbe", [line(`<span class="lab">${L().labProbe}</span> ${fmt(shown)} ${isg} ${fmt(b)} = ${HOLE}`, probeV, "probe")], `${fmt(a)} ${sg} ${fmt(b)} = ${fmt(shown)}`),
+    { type: "choice", instr: "iProbeQ", head: `${fmt(a)} ${sg} ${fmt(b)} = ${fmt(shown)}`, opts: [{ k: "yesOk", ok: !wrong }, { k: "noBad", ok: wrong }] },
+  ];
+  if (wrong) phases.push(S("iFix", [line(`<span class="lab">${L().labRight}</span> ${fmt(a)} ${sg} ${fmt(b)} = ${HOLE}`, right, "miss")]));
+  return { topic: "k3", phases };
+}
+function genK4(lv) { for (let g = 0; g < 200; g++) { const t = genK4raw(lv); if (t.phases[0].opts.length === 3 && t.phases[0].opts.every(Boolean)) return t } return genK4raw(lv) }
+function genK4raw(lv) {
+  const R = lv === 1 ? 10 : 100;
+  let x, y, z, w = null;
+  for (let g = 0; g < 500; g++) {
+    if (lv === 1) { x = rnd(11, 39); y = 10 * rnd(2, 5) - x; z = rnd(11, 49); if (y < 5) continue }
+    else { x = rnd(110, 380); y = 100 * rnd(2, 5) - x; z = rnd(35, 290); if (y < 15) continue }
+    if ((x + z) % R === 0 || (y + z) % R === 0) continue;
+    if (lv === 3) { w = rnd(13, 87); if (w < 5) continue; if ((z + w) % 10 !== 0) { w = 10 * rnd(2, 9) - z % 100; if (w < 5 || w > 95) continue } if ((z + w) % 10 !== 0) continue }
+    break;
+  }
+  let nums, order;
+  if (lv < 3) { order = shuffle([0, 1, 2]); while (Math.abs(order.indexOf(0) - order.indexOf(1)) === 1 && Math.random() < .8) shuffle(order); const v = [x, y, z]; nums = order.map(i => v[i]) }
+  else { const v = [x, y, z, w]; order = shuffle([0, 1, 2, 3]); nums = order.map(i => v[i]) }
+  const term = nums.map(fmt).join(" + ");
+  const pairs = []; for (let i = 0; i < nums.length; i++) for (let j = i + 1; j < nums.length; j++) pairs.push([i, j]);
+  const same = (i, j, p, q) => (nums[i] === p && nums[j] === q) || (nums[i] === q && nums[j] === p);
+  const okPair = (i, j) => lv === 3 ? (same(i, j, x, y) || same(i, j, z, w)) : (nums[i] + nums[j]) % R === 0;
+  const roundish = (i, j) => (nums[i] + nums[j]) % 10 === 0;
+  let opts = pairs.map(([i, j]) => ({ t: `${fmt(nums[i])} + ${fmt(nums[j])}`, ok: okPair(i, j) }));
+  const good = opts.filter(o => o.ok), bad = shuffle(opts.filter((o, k) => !o.ok && !roundish(...pairs[k]))).slice(0, 2);
+  opts = shuffle([good[0], ...bad]);
+  const lines = [line(`${fmt(x)} + ${fmt(y)} = ${HOLE}`, x + y, "psum")];
+  if (lv < 3) lines.push(line(`${fmt(x + y)} + ${fmt(z)} = ${HOLE}`, x + y + z));
+  else { lines.push(line(`${fmt(z)} + ${fmt(w)} = ${HOLE}`, z + w)); lines.push(line(`${fmt(x + y)} + ${fmt(z + w)} = ${HOLE}`, x + y + z + w)) }
+  return { topic: "k4", phases: [{ type: "choice", instr: "iPair", head: term, opts }, S("iPairGo", lines, term)] };
+}
+function genK5(lv) {
+  if (lv === 3 && Math.random() < .6) {
+    /* Klammern setzen (wie S. 41 Nr. 4) */
+    for (let g = 0; g < 500; g++) {
+      const a = rnd(40, 99), b = rnd(8, 29), c = rnd(5, 19), d = rnd(3, 12);
+      const cands = [
+        { t: `${a} ${MINUS} ${b} ${MINUS} ${c} + ${d}`, v: a - b - c + d, st: [[`${a} ${MINUS} ${b} = ${HOLE}`, a - b], [`${a - b} ${MINUS} ${c} = ${HOLE}`, a - b - c], [`${a - b - c} + ${d} = ${HOLE}`, a - b - c + d]] },
+        { t: `${a} ${MINUS} (${b} ${MINUS} ${c}) + ${d}`, v: a - (b - c) + d, st: [[`${b} ${MINUS} ${c} = ${HOLE}`, b - c], [`${a} ${MINUS} ${b - c} = ${HOLE}`, a - b + c], [`${a - b + c} + ${d} = ${HOLE}`, a - b + c + d]] },
+        { t: `${a} ${MINUS} ${b} ${MINUS} (${c} + ${d})`, v: a - b - (c + d), st: [[`${c} + ${d} = ${HOLE}`, c + d], [`${a} ${MINUS} ${b} = ${HOLE}`, a - b], [`${a - b} ${MINUS} ${c + d} = ${HOLE}`, a - b - c - d]] },
+        { t: `${a} ${MINUS} (${b} ${MINUS} ${c} + ${d})`, v: a - (b - c + d), st: [[`${b} ${MINUS} ${c} + ${d} = ${HOLE}`, b - c + d], [`${a} ${MINUS} ${b - c + d} = ${HOLE}`, a - (b - c + d)]] },
+      ];
+      if (b - c <= 0 || a - b - c - d < 0 || b - c + d >= a) continue;
+      const vals = cands.map(x => x.v); if (new Set(vals).size < 4) continue;
+      const tgt = pick(cands.slice(1));
+      const opts = shuffle(cands.map(x => ({ t: x.t, ok: x === tgt })));
+      return { topic: "k5", phases: [{ type: "choice", instr: "iKlSet", arg: tgt.v, head: `${a} ${MINUS} ${b} ${MINUS} ${c} + ${d} = ${tgt.v}`, opts }, S("iKl", tgt.st.map(([h, v]) => line(h, v, "kl")), tgt.t)] };
+    }
+  }
+  for (let g = 0; g < 500; g++) {
+    let a, b, c, d, t, st;
+    if (lv === 1) {
+      a = rnd(30, 99); b = rnd(5, 25); c = rnd(3, 19); const f = rnd(0, 2);
+      if (f === 0) { if (b + c >= a) continue; t = `${a} ${MINUS} (${b} + ${c})`; st = [[`${b} + ${c} = ${HOLE}`, b + c], [`${a} ${MINUS} ${b + c} = ${HOLE}`, a - b - c]] }
+      else if (f === 1) { if (b <= c) continue; t = `${a} ${MINUS} (${b} ${MINUS} ${c})`; st = [[`${b} ${MINUS} ${c} = ${HOLE}`, b - c], [`${a} ${MINUS} ${b - c} = ${HOLE}`, a - b + c]] }
+      else { t = `${a} + (${b} + ${c})`; st = [[`${b} + ${c} = ${HOLE}`, b + c], [`${a} + ${b + c} = ${HOLE}`, a + b + c]] }
+    } else if (lv === 2) {
+      a = rnd(60, 199); b = rnd(12, 49); c = rnd(20, 69); d = rnd(5, 19); const f = rnd(0, 1);
+      if (f === 0) { if (c <= d || a - b < 0) continue; t = `${a} ${MINUS} ${b} + (${c} ${MINUS} ${d})`; st = [[`${c} ${MINUS} ${d} = ${HOLE}`, c - d], [`${a} ${MINUS} ${b} = ${HOLE}`, a - b], [`${a - b} + ${c - d} = ${HOLE}`, a - b + c - d]] }
+      else { if (c - d <= 0 || a - (c - d) < 0) continue; t = `${a} + ${b} ${MINUS} (${c} ${MINUS} ${d})`; st = [[`${c} ${MINUS} ${d} = ${HOLE}`, c - d], [`${a} + ${b} = ${HOLE}`, a + b], [`${a + b} ${MINUS} ${c - d} = ${HOLE}`, a + b - c + d]] }
+    } else {
+      /* Vergleich (wie S. 40 Nr. 9) */
+      a = rnd(40, 99); b = rnd(12, 39); c = rnd(5, 11); if (b <= c || a - b - c < 0) continue;
+      const v1 = a - b - c, v2 = a - (b - c);
+      return { topic: "k5", phases: [S("iKlCmp", [line(`${a} ${MINUS} ${b} ${MINUS} ${c} = ${HOLE}`, v1, "kl"), line(`${a} ${MINUS} (${b} ${MINUS} ${c}) = ${HOLE}`, v2, "kl")], `${a} ${MINUS} ${b} ${MINUS} ${c} · ${a} ${MINUS} (${b} ${MINUS} ${c})`), { type: "choice", instr: "iKlCmp", head: `${v1} · ${v2}`, opts: [{ k: "same", ok: v1 === v2 }, { k: "notSame", ok: v1 !== v2 }] }] };
+    }
+    return { topic: "k5", phases: [S("iKl", st.map(([h, v]) => line(h, v, "kl")), t)] };
+  }
+}
+function carries(cols) { return cols.filter(c => c.cout > 0).length }
+function genK6(lv) {
+  for (let g = 0; g < 2000; g++) {
+    let nums;
+    if (lv === 1) nums = [rnd(120, 789), rnd(105, 689)];
+    else if (lv === 2) nums = Math.random() < .5 ? [rnd(1200, 7899), rnd(45, 980)] : [rnd(1200, 5899), rnd(310, 2890), rnd(25, 99)];
+    else nums = [rnd(12000, 69999), rnd(1200, 29999), rnd(150, 9899)];
+    if (nums.some(n => n % 10 === 0)) continue;
+    const c = calcAdd(nums); if (carries(c.cols) < (lv === 1 ? 1 : 2)) continue;
+    return { topic: "k6", phases: [{ type: "grid", kind: "add", nums, instr: "iAdd" }] };
+  }
+}
+function genK7(lv) {
+  for (let g = 0; g < 2000; g++) {
+    let a, subs;
+    if (lv === 1) { a = rnd(410, 989); subs = [rnd(115, Math.floor(a * .7))] }
+    else if (lv === 2) { a = rnd(2100, 9890); subs = Math.random() < .5 ? [rnd(310, Math.floor(a * .6))] : [rnd(310, Math.floor(a * .45)), rnd(45, Math.floor(a * .3))] }
+    else { a = rnd(4100, 39890); subs = [rnd(810, Math.floor(a * .35)), rnd(310, Math.floor(a * .3)), rnd(25, Math.floor(a * .2))] }
+    const res = a - sum(subs);
+    if (res < 10 || a % 10 === 0 || subs.some(s => s % 10 === 0)) continue;
+    const P = calcSub(a, subs); if (carries(P.cols) < (lv === 1 ? 1 : 2)) continue;
+    return { topic: "k7", phases: [
+      { type: "grid", kind: "sub", a, subs, instr: "iSub" },
+      S("iSubProbe", [line(`<span class="lab">${L().labProbe}</span> ${fmt(res)} + ${subs.map(fmt).join(" + ")} = ${HOLE}`, a, "probe")], `${fmt(a)} ${MINUS} ${subs.map(fmt).join(` ${MINUS} `)} = ${fmt(res)}`),
+    ] };
+  }
+}
+const GEN = { k1: genK1, k2: genK2, k3: genK3, k4: genK4, k5: genK5, k6: genK6, k7: genK7 };
+
+/* ======================= state ======================= */
+let stats = store.get("kt-stats", { stars: 0, solved: [0, 0, 0] }); if (!stats.streak) stats.streak = [0, 0, 0];
+let level = store.get("kt-level", 1), topic = store.get("kt-topic", "k1");
+let partner = store.get("kt-partner", { on: true, a: "", b: "", turn: 0, showNames: false });
+let mix = store.get("kt-mix", null);
+let tab = 0;
+let task = null, pi = 0, lineIdx = 0, entry = "", ent = null, active = null, marks = null, attempts = 0, tipLevel = 0, done = false, feedback = null, diag = null, revealed = false, helped = false;
+function save() { store.set("kt-stats", stats); store.set("kt-level", level); store.set("kt-topic", topic); store.set("kt-lang", lang); store.set("kt-mix", mix) }
+const pName = i => (partner.showNames && (i ? partner.b : partner.a)) || (i ? L().pB : L().pA);
+const ph = () => task.phases[pi];
+const curTopic = () => tab === 2 && mix && !mix.fin ? mix.order[mix.i] : topic;
+const curLv = () => tab === 2 && mix ? mix.lv : level;
+function newTask() { task = GEN[curTopic()](curLv()); attempts = 0; done = false; feedback = null; pi = 0; helped = false; initPhase() }
+function initPhase() {
+  lineIdx = 0; entry = ""; marks = null; tipLevel = 0; diag = null; revealed = false; task.picked = null; task.badPicks = [];
+  const p = ph();
+  if (p.type === "grid") {
+    if (p.kind === "add") { const c = calcAdd(p.nums); p.result = c.result; p.cols = c.cols; p.W = Math.max(...p.nums.map(len), len(c.result)) }
+    else { const c = calcSub(p.a, p.subs); p.result = c.result; p.cols = c.cols; p.W = len(p.a) }
+    ent = { res: Array(p.W).fill(""), carry: Array(p.W + 1).fill("") }; active = { role: "res", p: 0 };
+  }
+}
+function advance(msg) {
+  pi++;
+  if (pi >= task.phases.length) { pi = task.phases.length - 1; success(msg); return }
+  initPhase(); feedback = msg ? { cls: "ok", text: msg } : null; render();
+}
+const stash = {};
+
+/* ======================= render ======================= */
+function el(tag, cls, h) { const e = document.createElement(tag); if (cls) e.className = cls; if (h !== undefined) e.innerHTML = h; return e }
+const view = document.getElementById("view");
+function renderShell() {
+  document.documentElement.lang = lang;
+  renderReset();
+  document.getElementById("apptitle").textContent = L().title; document.getElementById("appsub").textContent = L().sub;
+  document.getElementById("langbtn").textContent = L().other;
+  document.getElementById("starcount").textContent = stats.stars;
+  const tabs = document.getElementById("tabs"); tabs.innerHTML = "";
+  L().tabs.forEach((name, i) => { const b = el("button", "", name); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === tab); b.onclick = () => goTab(i); tabs.appendChild(b) });
+}
+function goTab(i) {
+  if (tab === 1 || tab === 2) stash[tab] = { task, pi, lineIdx, entry, ent, active, marks, attempts, tipLevel, done, feedback, diag, revealed, helped };
+  tab = i;
+  if (tab === 1 || tab === 2) { const s = stash[tab]; if (s && s.task) ({ task, pi, lineIdx, entry, ent, active, marks, attempts, tipLevel, done, feedback, diag, revealed, helped } = s); else task = null }
+  render(); window.scrollTo(0, 0);
+}
+function render() { renderShell(); view.innerHTML = "";[renderIntro, renderPractice, renderMix, renderMerk, renderCards][tab]() }
+
+function renderIntro() {
+  const p = el("section", "panel intro"); view.appendChild(p);
+  p.appendChild(el("h2", "", L().inTitle));
+  const box = el("div", "introbox"); const ol = el("ol"); L().inSteps.forEach(s => ol.appendChild(el("li", "", s))); box.appendChild(ol); p.appendChild(box);
+  p.appendChild(el("div", "rulebox", `<b>✏️ ${L().inRules}</b>`));
+  const a = el("div", "actions");
+  const b1 = el("button", "btn primary", L().inGo); b1.type = "button"; b1.onclick = () => goTab(1);
+  const b2 = el("button", "btn", L().inMix); b2.type = "button"; b2.onclick = () => goTab(2);
+  a.append(b1, b2); p.appendChild(a);
+}
+function levelBar(onPick, cur) {
+  const lv = el("div", "levels");
+  [1, 2, 3].forEach(n => { const b = el("button", `lvl lvl${n}`, `${L().lv[n - 1][0]}<small>${L().lv[n - 1][1]}${tab === 1 ? " · " + L().solvedN(stats.solved[n - 1]) : ""}</small>`); b.type = "button"; b.setAttribute("aria-pressed", cur === n); b.onclick = () => onPick(n); lv.appendChild(b) });
+  return lv;
+}
+function renderPractice() {
+  const tp = el("section", "panel"); view.appendChild(tp);
+  tp.appendChild(el("h2", "", L().pickTopic));
+  ["A", "B", "C", "D"].forEach(m => {
+    tp.appendChild(el("div", "modh", `${L().modH[m]} · ${L().page(m)}`));
+    const g = el("div", "topics");
+    TOPICS.filter(k => MOD[k] === m).forEach(k => { const b = el("button", "topic", `<span class="mod">${L().mod(m)}</span>${L().tn[k]}`); b.type = "button"; b.setAttribute("aria-pressed", topic === k); b.onclick = () => { topic = k; save(); newTask(); render() }; g.appendChild(b) });
+    tp.appendChild(g);
+  });
+  view.appendChild(levelBar(n => { level = n; save(); newTask(); render() }, level));
+  if (!task || task.topic !== topic) newTask();
+  renderTask();
+}
+function renderMix() {
+  if (!mix || mix.fin) {
+    const p = el("section", "panel"); view.appendChild(p);
+    p.appendChild(el("h2", "", L().mixTitle));
+    if (mix && mix.fin) {
+      p.appendChild(el("h3", "", L().mixDone));
+      const r = el("div", "mixres"); const weak = [];
+      TOPICS.forEach(k => { const ok = mix.res[k]; if (!ok && !weak.includes(L().mod(MOD[k]))) weak.push(L().mod(MOD[k])); r.appendChild(el("div", "", `<span>${L().mod(MOD[k])} · ${L().tn[k]}</span><span class="${ok ? "ok" : "bad"}">${ok ? "✓ " + L().mixOk : "↺ " + L().mixBad}</span>`)) });
+      p.appendChild(r); p.appendChild(el("div", "rulebox", L().mixAdvice(weak)));
+    }
+    p.appendChild(el("p", "", L().mixIntro));
+    p.appendChild(levelBar(n => { mix = { lv: n, i: 0, order: shuffle(TOPICS.slice()), res: {}, fin: false }; save(); newTask(); render() }, mix ? mix.lv : 0));
+    if (mix && mix.fin) { const a = el("div", "actions"); const b = el("button", "btn", L().mixPractice); b.type = "button"; b.onclick = () => goTab(1); a.appendChild(b); p.appendChild(a) }
+    return;
+  }
+  const bar = el("div", "mixbar"); mix.order.forEach((k, i) => bar.appendChild(el("span", i < mix.i ? (mix.res[k] ? "ok" : "bad") : i === mix.i ? "cur" : ""))); view.appendChild(bar);
+  view.appendChild(el("p", "", `<b>${L().mixOf(mix.i + 1, mix.order.length)}</b>`));
+  if (!task || task.topic !== curTopic()) newTask();
+  renderTask();
+}
+function renderPartner() {
+  const bar = el("div", "partner");
+  const who = el("div", "who", partner.on ? L().pTurn(esc(pName(partner.turn)), esc(pName(1 - partner.turn))) : `<b>${L().pTitle}</b>`);
+  const btns = el("div", "pbtns");
+  const on = el("button", "seg", L().pOn); on.type = "button"; on.setAttribute("aria-pressed", !!partner.on); on.onclick = () => { partner.on = true; store.set("kt-partner", partner); render() };
+  const off = el("button", "seg", L().pOff); off.type = "button"; off.setAttribute("aria-pressed", !partner.on); off.onclick = () => { partner.on = false; store.set("kt-partner", partner); render() };
+  btns.append(on, off);
+  if (partner.on) { const nm = el("button", "seg", L().pNames); nm.type = "button"; nm.setAttribute("aria-pressed", !!partner.showNames); nm.onclick = () => { partner.showNames = !partner.showNames; store.set("kt-partner", partner); render() }; btns.append(nm) }
+  bar.append(who, btns);
+  if (partner.on && partner.showNames) {
+    const box = el("div", "names");
+    [["a", L().pA], ["b", L().pB]].forEach(([k, lab]) => { const l = el("label", "", lab), inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 20; inp.value = partner[k] || ""; inp.autocomplete = "off"; inp.oninput = () => { partner[k] = inp.value; store.set("kt-partner", partner) }; inp.onchange = () => render(); l.appendChild(inp); box.appendChild(l) });
+    bar.appendChild(box);
+  }
+  return bar;
+}
+function lineHTML(l, hole) { return l.h.replace(HOLE, hole) }
+function stepsBlock(p) {
+  const P = ph(); const box = el("div", "steps");
+  P.lines.forEach((l, i) => {
+    if (i > lineIdx && !done) return;
+    const showDone = done || i < lineIdx;
+    const hole = showDone ? `<span class="done">${fmt(l.value)}</span>` : `<span class="ans active${marks ? " bad" : ""}${revealed ? " sol" : ""}">${entry || "&nbsp;"}</span>`;
+    box.appendChild(el("div", "sline", lineHTML(l, hole)));
+  });
+  p.appendChild(box);
+  if (!done) keypad(p);
+}
+function keypad(p) {
+  const kp = el("div", "keypad");
+  [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].forEach(d => { const b = el("button", "", d); b.type = "button"; b.onclick = () => typeDigit(String(d)); kp.appendChild(b) });
+  const del = el("button", "wide", L().del); del.type = "button"; del.onclick = () => typeDigit(""); kp.appendChild(del);
+  p.appendChild(kp);
+}
+function buildGrid(P, o) {
+  const W = P.W, g = el("div", "cgrid"); g.style.gridTemplateColumns = `repeat(${W + 1},var(--cell))`;
+  const add = (cls, txt, attrs = {}) => { const c = el("div", "cell " + (cls || ""), txt === undefined ? "" : String(txt)); for (const k in attrs) c.setAttribute(k, attrs[k]); g.appendChild(c); return c };
+  add("lab", ""); for (let p = W - 1; p >= 0; p--) { const c = add("lab", ABBR[lang][p]); c.title = PLACES[lang][p]; if (o.hlP === p) c.classList.add("hl") }
+  const rows = P.kind === "add" ? P.nums.map((n, i) => [i === 0 ? "" : "+", n]) : [["", P.a], ...P.subs.map(s => [MINUS, s])];
+  rows.forEach(([sg, n]) => { add("sign", sg); for (let p = W - 1; p >= 0; p--) { const c = add("", p < len(n) ? dig(n, p) : ""); if (o.hlP === p) c.classList.add("hl") } });
+  const carryAt = p => P.kind === "add" ? (P.cols[p - 1] ? P.cols[p - 1].cout : 0) : (P.cols[p] ? P.cols[p].cin : 0);
+  add("", "");
+  for (let p = W - 1; p >= 0; p--) {
+    if (p > 0 && !done) { const c = add("carry in", ent.carry[p], { tabindex: "0", "data-role": "carry", "data-p": p, role: "button", "aria-label": `${L().carryWord} ${PLACES[lang][p]}` }); if (active && active.role === "carry" && active.p === p) c.classList.add("active") }
+    else if (done && p > 0 && carryAt(p)) add("carry", carryAt(p)); else add("carry", "");
+  }
+  g.appendChild(el("div", "rule"));
+  add("", "");
+  for (let p = W - 1; p >= 0; p--) {
+    const rv = p < len(P.result) ? dig(P.result, p) : "";
+    if (done) { add(revealed ? "sol" : "", rv); continue }
+    const c = add("in", ent.res[p], { tabindex: "0", "data-role": "res", "data-p": p, role: "button", "aria-label": PLACES[lang][p] });
+    if (active && active.role === "res" && active.p === p) c.classList.add("active");
+    if (marks && marks[p]) c.classList.add(marks[p]);
+  }
+  return g;
+}
+function gridBlock(p) {
+  const P = ph(); const o = {};
+  if (curLv() === 1 && !done && active && active.role === "res" && active.p < P.W) { o.hlP = active.p; p.appendChild(el("p", "colhelp", L().colHelp(PLACES[lang][active.p]))) }
+  const box = el("div", "gridbox"); box.appendChild(buildGrid(P, o)); p.appendChild(box); box.addEventListener("click", onCellClick);
+  if (!done) keypad(p);
+}
+function instr(P) { const v = L()[P.instr]; if (typeof v !== "function") return v; if (P.instr === "iRound") return v(PL10[lang][task.s]); if (P.instr === "iKlSet") return v(P.arg); return v() }
+function renderTask() {
+  view.appendChild(renderPartner());
+  const p = el("section", "panel"); view.appendChild(p);
+  const head = el("div", "taskhead");
+  const lv = curLv(); const chip = el("span", "chip", L().lv[lv - 1][0]); chip.style.setProperty("--c", `var(--${["orange", "pink", "purple"][lv - 1]})`);
+  head.append(chip, el("h2", "", `${L().mod(MOD[task.topic])} · ${L().tn[task.topic]}`)); head.lastChild.style.margin = "0"; p.appendChild(head);
+  const P = ph();
+  const hd = P.head || task.head; if (hd && P.type !== "grid") p.appendChild(el("div", "term3", hd));
+  p.appendChild(el("p", "instr", instr(P)));
+  if (P.type === "steps") stepsBlock(p);
+  if (P.type === "grid") gridBlock(p);
+  if (P.type === "choice") {
+    const ch = el("div", "choices");
+    P.opts.forEach((o, i) => { const b = el("button", "choice", o.k ? (L().terms[o.k] || L()[o.k]) : o.t); b.type = "button"; if (task.picked === i) b.classList.add(o.ok ? "ok" : "bad"); if (task.badPicks.includes(i)) b.classList.add("bad"); b.disabled = done; b.onclick = () => pickChoice(i); ch.appendChild(b) });
+    p.appendChild(ch);
+  }
+  const act = el("div", "actions"); const work = P.type === "steps" || P.type === "grid";
+  if (!done) {
+    if (tab !== 2) { const tb = el("button", "btn tip", L().tip + (tipLevel ? ` ${Math.min(tipLevel + 1, work ? 3 : 2)}` : "")); tb.type = "button"; tb.onclick = onTip; act.appendChild(tb) }
+    if (work) { const cb = el("button", "btn primary", L().check); cb.type = "button"; cb.onclick = check; act.appendChild(cb) }
+    if (attempts >= 2 && work) { const sb = el("button", "btn", L().show); sb.type = "button"; sb.onclick = showSolution; act.appendChild(sb) }
+  } else {
+    const nb = el("button", "btn good", L().next); nb.type = "button"; nb.onclick = nextTask; act.appendChild(nb);
+  }
+  p.appendChild(act);
+  if (feedback) p.appendChild(el("div", "msg " + feedback.cls, feedback.text));
+  if (diag !== null && P.type === "grid" && !done) p.appendChild(el("div", "why", `<b class="h">${L().whyTitle}</b><div class="colsteps"><div>${colText(P, P.cols[diag])}</div></div>`));
+  if (tipLevel > 0 && !done) p.appendChild(el("div", "tipcard", tipText()));
+  if (done && tab === 1 && level < 3 && stats.streak[level - 1] >= 5) { const u = el("div", "swap levelup", `<p><b>${L().upMsg(L().lv[level][0])}</b></p>`), row = el("div", "actions"); const go = el("button", "btn primary", L().upGo(L().lv[level][0])); go.type = "button"; go.onclick = () => { stats.streak[level - 1] = 0; level++; save(); newTask(); render(); window.scrollTo(0, 0) }; const st = el("button", "btn", L().upStay); st.type = "button"; st.onclick = () => { stats.streak[level - 1] = 0; save(); render() }; row.append(go, st); u.appendChild(row); p.appendChild(u) }
+  if (done && partner.on) p.appendChild(el("div", "swap", `<p>${L().pSwap(esc(pName(1 - partner.turn)), esc(pName(partner.turn)))}</p><p><b>${L().pDiscuss}</b> ${L().pPm[task.topic]}</p>`));
+}
+function nextTask() {
+  if (partner.on) { partner.turn = 1 - partner.turn; store.set("kt-partner", partner) }
+  if (tab === 2 && mix && !mix.fin) { mix.i++; if (mix.i >= mix.order.length) { mix.fin = true; task = null; save(); render(); return } save() }
+  newTask(); render(); window.scrollTo(0, 0);
+}
+
+/* ======================= interaction ======================= */
+function onCellClick(e) { const c = e.target.closest(".cell.in"); if (!c || done) return; active = { role: c.dataset.role, p: Number(c.dataset.p) }; render() }
+function typeDigit(d) {
+  if (done || !task) return; const P = ph();
+  if (P.type === "grid") {
+    if (!active) return; ent[active.role][active.p] = d; if (marks && active.role === "res") marks[active.p] = null;
+    if (d !== "") { if (active.role === "res" && active.p < P.W - 1) active = { role: "res", p: active.p + 1 }; else if (active.role === "carry") active = { role: "res", p: active.p } }
+    render(); return;
+  }
+  if (P.type !== "steps") return;
+  if (d === "") entry = entry.slice(0, -1); else if (entry.length < 7) entry += d; marks = null; revealed = false; render();
+}
+document.addEventListener("keydown", e => {
+  if ((tab !== 1 && tab !== 2) || done || !task) return;
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  const P = ph(); if (!P || (P.type !== "steps" && P.type !== "grid")) return;
+  if (/^[0-9]$/.test(e.key)) { typeDigit(e.key); e.preventDefault() }
+  else if (e.key === "Backspace" || e.key === "Delete") { typeDigit(""); e.preventDefault() }
+  else if (e.key === "Enter" && !(e.target && e.target.tagName === "BUTTON")) { check(); e.preventDefault() }
+});
+function success(msg) {
+  done = true; diag = null;
+  const clean = attempts === 0 && !helped;
+  if (!revealedAll) { stats.stars += clean ? 2 : 1 }
+  if (tab === 1) { stats.solved[level - 1]++; stats.streak[level - 1] = clean && !revealedAll ? stats.streak[level - 1] + 1 : 0 }
+  if (tab === 2 && mix) mix.res[task.topic] = clean && !revealedAll;
+  revealedAll = false; save();
+  feedback = { cls: "ok", text: msg || pick(L().ok) }; render();
+}
+let revealedAll = false;
+function fail(text) { attempts++; feedback = { cls: "bad", text: text + (attempts >= 2 ? " " + L().bad2 : "") }; render() }
+function check() {
+  if (done) return; const P = ph();
+  if (P.type === "steps") {
+    if (entry === "") { feedback = { cls: "bad", text: L().empty }; render(); return }
+    const l = P.lines[lineIdx];
+    if (Number(entry) === l.value) {
+      marks = null; revealed = false; entry = ""; tipLevel = 0; diag = null;
+      if (lineIdx === P.lines.length - 1) { advance(P.lines.length > 1 ? L().stepOk.split("!")[0] + "!" : null); return }
+      lineIdx++; feedback = { cls: "ok", text: L().stepOk }; render(); return;
+    }
+    marks = true; fail(L().bad); return;
+  }
+  if (P.type === "grid") {
+    if (ent.res.every(v => v === "")) { feedback = { cls: "bad", text: L().emptyGrid }; render(); return }
+    marks = {}; let allOk = true, first = null;
+    for (let p = 0; p < P.W; p++) { const exp = p < len(P.result) ? String(dig(P.result, p)) : null; const v = ent.res[p]; const ok = exp === null ? (v === "" || v === "0") : v === exp; if (exp !== null || v !== "") marks[p] = ok ? "ok" : "bad"; if (!ok) { allOk = false; if (first === null) first = p } }
+    if (allOk) { advance(); return }
+    diag = P.cols[first] ? first : null; fail(L().badGrid);
+  }
+}
+function colText(P, c) {
+  const pl = cap(PLACES[lang][c.p]);
+  if (P.kind === "add") { const parts = c.ds.join(" + ") + (c.cin ? L().carryIn(c.cin) : ""); return L().colAdd(pl, parts, c.tot, c.r, c.cout, PLACES[lang][c.p + 1] || "") }
+  const parts = c.ds.join(" + ") + (c.cin ? L().carryIn(c.cin) : ""); return L().colSub(pl, parts, c.s, c.target, c.r, c.cout);
+}
+function pickChoice(i) {
+  const P = ph(), o = P.opts[i]; task.picked = i;
+  if (o.ok) { advance(L().stepOk.split("!")[0] + "!"); return }
+  attempts++; task.badPicks.push(i); feedback = { cls: "bad", text: L().badChoice }; render();
+}
+function onTip() {
+  const P = ph(); const work = P.type === "steps" || P.type === "grid"; const max = work ? 3 : 2;
+  helped = true; tipLevel = Math.min(tipLevel + 1, max);
+  if (tipLevel === 3 && work) reveal();
+  render();
+}
+function reveal() {
+  const P = ph();
+  if (P.type === "steps") { entry = String(P.lines[lineIdx].value); revealed = true; marks = null; return }
+  if (P.type === "grid") { const c = P.cols.find(c => ent.res[c.p] !== String(c.r)); if (!c) return; ent.res[c.p] = String(c.r); if (P.kind === "add" ? c.cout : (P.cols[c.p + 1] && P.cols[c.p + 1].cin)) ent.carry[c.p + 1] = String(P.kind === "add" ? c.cout : P.cols[c.p + 1].cin); active = { role: "res", p: Math.min(c.p + 1, P.W - 1) } }
+}
+function tipKey(P) {
+  if (P.type === "grid") return P.kind === "add" ? "grid" : "gridSub";
+  if (P.type === "choice") return { iTerm: "term", iProbeQ: "pq", iPair: "pair", iKlSet: "klset", iKlCmp: "kl" }[P.instr] || "kl";
+  const l = P.lines[lineIdx]; if (l.tip && typeof l.tip === "object") return "round";
+  if (typeof l.tip === "string" && T.de.tips[l.tip]) return l.tip;
+  return { k1: "miss", k2: "rsum", k3: "probe", k4: "psum", k5: "kl", k7: "probe" }[task.topic] || "miss";
+}
+function tipText() {
+  const P = ph(), k = tipKey(P), tp = L().tips[k]; let s = `<b>${L().tip}:</b> ${tp[0]}`;
+  if (tipLevel >= 2) {
+    if (P.type === "grid") { const c = P.cols.find(c => ent.res[c.p] !== String(c.r)); if (c) s += `<br><br>${colText(P, c)}` }
+    else if (P.type === "steps") {
+      const l = P.lines[lineIdx];
+      if (k === "round") s += `<br><br>${tp[1](...l.tip.round)}`;
+      else if (k === "miss" && typeof l.tip === "string" && !T.de.tips[l.tip]) s += `<br><br>${l.tip}`;
+      else if (tp[1]) { const x = tp[1](); if (x) s += `<br><br>${x}` }
+      if (tipLevel >= 3) s += `<br><br>${L().tipStep(l.value)}`;
+    } else if (tp[1]) { const x = tp[1](); if (x) s += `<br><br>${x}` }
+  }
+  return s;
+}
+function showSolution() {
+  helped = true; revealedAll = true; const P = ph(); revealed = true;
+  if (P.type === "steps") {
+    if (pi === task.phases.length - 1) { done = true; lineIdx = P.lines.length - 1; feedback = { cls: "info", text: L().solShown }; if (tab === 1) stats.solved[level - 1]++; if (tab === 2 && mix) mix.res[task.topic] = false; revealedAll = false; save(); render(); return }
+    pi++; initPhase(); feedback = { cls: "info", text: `${L().solShown} ${P.lines.map(l => fmt(l.value)).join(" · ")}` }; render(); return;
+  }
+  if (P.type === "grid") {
+    P.cols.forEach(c => { ent.res[c.p] = String(c.r) });
+    if (pi === task.phases.length - 1) { done = true; feedback = { cls: "info", text: L().solShown }; if (tab === 1) stats.solved[level - 1]++; if (tab === 2 && mix) mix.res[task.topic] = false; revealedAll = false; save(); render(); return }
+    const msg = `${L().solShown} ${fmt(P.result)}`; pi++; initPhase(); feedback = { cls: "info", text: msg }; render();
+  }
+}
+
+/* ---- merk / cards ---- */
+function renderMerk() {
+  const p = el("section", "panel"); view.appendChild(p);
+  p.appendChild(el("h2", "", L().merkTitle));
+  const tbl = el("table", "gloss"); L().merk.forEach(([a, b], i) => tbl.appendChild(el("tr", "", `<td><b>${L().mod(MOD[TOPICS[i]])}</b><br>${a}</td><td>${b}</td>`)));
+  const tw = el("div", ""); tw.style.overflowX = "auto"; tw.appendChild(tbl); p.appendChild(tw);
+  const e = el("div", "section"); e.style.marginTop = "18px"; e.appendChild(el("h3", "", L().errTitle));
+  const list = el("div", "err"); L().errs.forEach(([t, x]) => list.appendChild(el("div", "erritem", `<span>${t}</span><span class="ex">${x}</span>`))); e.appendChild(list); p.appendChild(e);
+}
+function renderCards() {
+  const p = el("section", "panel"); view.appendChild(p);
+  p.appendChild(el("h2", "", L().cardsTitle));
+  const grid = el("div", "cards");
+  L().cards.forEach(([q, a], i) => {
+    const b = el("button", "fcard"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<div class="fin"><div class="face front"><span class="num">${i + 1}</span><span class="q">${q}</span><span class="hint">${L().tapHint}</span></div><div class="face back">${a}</div></div>`;
+    b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); grid.appendChild(b);
+  });
+  p.appendChild(grid);
+}
+document.getElementById("langbtn").onclick = () => { lang = lang === "de" ? "tr" : "de"; save(); const t = task; if (t) { /* Texte in Zeilen enthalten Labels: Aufgabe neu erzeugen */ newTask() } render() };
+let resetArmed = false, resetTimer = null;
+function renderReset() { const b = document.getElementById("resetbtn"); b.textContent = resetArmed ? L().reset2 : L().reset; b.style.borderColor = resetArmed ? "#E8892B" : ""; b.style.color = resetArmed ? "#FFD9B0" : "" }
+document.getElementById("resetbtn").onclick = () => {
+  if (!resetArmed) { resetArmed = true; renderReset(); clearTimeout(resetTimer); resetTimer = setTimeout(() => { resetArmed = false; renderReset() }, 3500); return }
+  try { ["kt-stats", "kt-level", "kt-topic", "kt-partner", "kt-mix"].forEach(k => localStorage.removeItem(k)) } catch (e) { }
+  location.reload();
+};
+render();
+</script>
+
+<button id="zoomfix" type="button" aria-label="Normale Größe">🔍 Normale Größe</button>
+<script>
+/* Zoom zurücksetzen: Erscheint, sobald die Seite vergrößert ist. Ein Tipp stellt die normale Größe wieder her. */
+(function () {
+  const vm = document.querySelector('meta[name="viewport"]'), base = vm ? vm.getAttribute("content") : "width=device-width, initial-scale=1";
+  const btn = document.getElementById("zoomfix"), vv = window.visualViewport;
+  function label() { try { btn.textContent = (typeof lang !== "undefined" && lang === "tr") ? "🔍 Normal boyut" : "🔍 Normale Größe" } catch (e) { } }
+  function check() { const z = vv ? vv.scale : 1; btn.classList.toggle("on", z > 1.05); if (vv && z > 1.05) { btn.style.transform = `scale(${1 / z})`; btn.style.transformOrigin = "100% 100%" } else btn.style.transform = ""; label() }
+  function reset() {
+    if (vm) { vm.setAttribute("content", "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1"); setTimeout(() => { vm.setAttribute("content", base); check() }, 400) }
+    window.scrollTo(0, window.scrollY); setTimeout(check, 450);
+  }
+  btn.addEventListener("click", reset);
+  if (vv) { vv.addEventListener("resize", check); vv.addEventListener("scroll", check) }
+  check();
+})();
+</script>
+</body>
+</html>
