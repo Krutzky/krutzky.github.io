@@ -641,7 +641,7 @@ function genK3(lv) {
   if (wrong) phases.push(S("iFix", [line(`<span class="lab">${L().labRight}</span> ${fmt(a)} ${sg} ${fmt(b)} = ${HOLE}`, right, "miss")]));
   return { topic: "k3", phases };
 }
-function genK4(lv) { for (let g = 0; g < 200; g++) { const t = genK4raw(lv); if (t.phases[0].opts.length === 3 && t.phases[0].opts.every(Boolean)) return t } return genK4raw(lv) }
+function genK4(lv) { for (let g = 0; g < 200; g++) { const t = genK4raw(lv); const o = t.phases[0].opts; if (o.length === 3 && o.every(Boolean) && new Set(o.map(x => x.t)).size === 3 && new Set(t.phases[0].head.split(" + ")).size === t.phases[0].head.split(" + ").length) return t } return genK4raw(lv) }
 function genK4raw(lv) {
   const R = lv === 1 ? 10 : 100;
   let x, y, z, w = null;
