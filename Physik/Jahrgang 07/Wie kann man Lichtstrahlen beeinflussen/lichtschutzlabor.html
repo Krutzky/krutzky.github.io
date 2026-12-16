@@ -168,14 +168,6 @@ table.mt td.v b{font-size:16px}
 .gopt span{font-size:15px}
 .seg.wrap{flex-wrap:wrap;border-radius:14px}
 .seg.wrap button{flex:1 1 auto}
-.abg-ov{position:fixed;inset:0;background:rgba(2,8,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto;z-index:60}
-.abg-box{background:var(--surface);color:var(--ink);border-radius:16px;max-width:560px;width:100%;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-.abg-box h2{margin:0}
-.abg-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.abg-in{border:2px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);color:var(--ink);font:inherit}
-.abg-copy{background:var(--accent);color:var(--accent-ink);border:none;border-radius:999px;padding:12px 22px;font-weight:700;font-size:18px}
-.abg-fb{font-weight:700;min-height:1.4em}
-.abg-fb.ok{color:var(--ok)} .abg-fb.bad{color:var(--bad)}
 .savebtn{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;padding:6px 14px;font-size:14px}
 .savebtn.pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,137,43,.7)}50%{box-shadow:0 0 0 8px rgba(232,137,43,0)}}
@@ -476,7 +468,7 @@ var SORT=[
 ];
 var Q2=[
  {id:'good',q:'Woran erkennst du eine gute Sonnenbrille?',o:['am CE-Zeichen und der Angabe UV400','an besonders dunklen Gläsern','am hohen Preis'],a:0,ok:'Richtig! Die Tönung sagt nichts über den UV-Schutz. Wichtig sind das CE-Zeichen und UV400 (oder „100 % UV-Schutz“).',bad:['','Die dunkle Billigbrille war auch dunkel und hat kaum geschützt.','Auch teure Brillen brauchen die Kennzeichnung. Der Preis allein sagt nichts.']},
- {id:'dark',q:'Warum ist eine dunkle Brille ohne UV-Schutz sogar schlechter als gar keine Brille?',o:['Hinter dunklen Gläsern wird die Pupille größer. Dann gelangt mehr UV-Strahlung ins Auge.','Sie wird in der Sonne heiß.','Sie macht das Licht bunt.'],a:0,ok:'Genau! Im Dunkeln öffnet sich die Pupille. Ohne UV-Filter kommt dann noch mehr UV-Strahlung ins Auge.',bad:['','Das ist nicht das Problem. Denk an die Pupille (Std. 9: Iris und Pupille).','Das ist nicht das Problem. Denk an die Pupille (Std. 9: Iris und Pupille).']},
+ {id:'dark',q:'Warum ist eine dunkle Brille ohne UV-Schutz sogar schlechter als gar keine Brille?',o:['Hinter dunklen Gläsern wird die Pupille größer. Dann gelangt mehr UV-Strahlung ins Auge.','Sie wird in der Sonne heiß.','Sie macht das Licht bunt.'],a:0,ok:'Genau! Im Dunkeln öffnet sich die Pupille. Ohne UV-Filter kommt dann noch mehr UV-Strahlung ins Auge.',bad:['','Das ist nicht das Problem. Denk an die Pupille (Iris und Pupille).','Das ist nicht das Problem. Denk an die Pupille (Iris und Pupille).']},
  {id:'lsf',q:'Ohne Schutz bekommt Mia nach 10 Minuten Sonnenbrand. Sie cremt sich gut mit LSF 30 ein. Was stimmt?',o:['Sie ist theoretisch bis zu 30-mal länger geschützt. Sicherer ist es, nur einen Teil davon auszunutzen. Nachcremen verlängert die Zeit nicht.','Sie ist den ganzen Tag geschützt, wenn sie oft nachcremt.','LSF 30 bedeutet 30 Minuten Schutz.'],a:0,ok:'Richtig! LSF 30 heißt höchstens 30-mal so lange wie ohne Schutz. Nachcremen hält den Schutz aufrecht, verlängert ihn aber nicht.',bad:['','Nachcremen verlängert die Schutzzeit nicht, es hält den Schutz nur aufrecht (z. B. nach dem Baden).','Der LSF ist keine Minutenangabe, sondern ein Faktor (ein Mal-Zeichen).']}
 ];
 function r2(){
@@ -532,17 +524,14 @@ var GAPS=[
 ];
 var WORTE='Netzhaut · Hautkrebs · sehen · UV400 · Laserstrahl · Schatten · mittags';
 var MERK='<div class="merk"><h3>Merksatz: Wann wird Licht gefährlich?</h3><p>'+GAPS.map(function(g){return g.pre+'<span class="k">'+g.o[g.a]+'</span>'+g.post;}).join(' ')+'</p></div>';
-var TIM={q:'Tim kauft am Strand für 2 € eine sehr dunkle Sonnenbrille ohne Kennzeichnung. Was rätst du ihm?',o:['Lieber nicht tragen. Eine Brille mit CE-Zeichen und UV400 kaufen.','Super, je dunkler, desto besser.','Nur mittags tragen, dann ist sie gut.'],a:0,
-  ok:'Richtig! Ohne UV-Filter wird hinter den dunklen Gläsern die Pupille groß und noch mehr UV gelangt ins Auge.',bad:['','Die Tönung sagt nichts über den UV-Schutz. Denk an die Pupille.','Gerade mittags ist die UV-Strahlung am stärksten. Ohne UV-Filter schadet die Brille dann am meisten.']};
 function r4(){
   var refl=st.s4.ok?'<div class="guess stack"><p class="eyebrow pro">Zurück zu deiner Vermutung</p>'+
     (st.guess?'<p>Du hast vermutet: <b>'+guessName(st.guess)+'</b>.</p>'+(st.guess==='B'?'<p class="fb ok">Deine Vermutung stimmt!</p>':'<p class="fb bad">Deine Vermutung stimmt nicht. Richtig ist B: CE-Zeichen und UV400.</p>'):'<p>Du hast keine Vermutung gewählt. Richtig ist <b>B</b>.</p>')+
     '<p>Begründe kurz, warum B richtig ist:</p><textarea class="free" id="refl" rows="2" placeholder="B ist richtig, weil …">'+esc(st.s4.refl)+'</textarea></div>':'';
-  var tim=st.s4.ok?mcHTML('tim',TIM.q,TIM.o,st.s4.tim,TIM.a):'';
   $('task').innerHTML='<div><p class="eyebrow">Station 4 · Merksatz</p><h2>Unser Merksatz</h2></div><p>Wähle die passenden Wörter.</p><p class="hint"><b>Wortspeicher:</b> '+WORTE+'</p>'+
    '<div class="gap"><ol>'+GAPS.map(function(g,i){return '<li>'+g.pre+'<select class="sel" id="g'+i+'" aria-label="Lücke '+(i+1)+'"><option value="">…</option>'+g.o.map(function(o,j){return '<option value="'+j+'">'+o+'</option>';}).join('')+'</select>'+g.post+'</li>';}).join('')+'</ol></div>'+
    '<div class="row"><button class="btn pri" type="button" id="c4">Prüfen</button><span class="fb" id="fb4"></span></div>'+
-   (st.s4.ok?MERK+'<p class="muted">Schreibe den Merksatz gleich in dein Heft. Wir besprechen ihn gemeinsam.</p>':'')+refl+tim+(st.s4.timOk?saveCTA(true):'')+'<div class="row">'+nextBtn(3)+'</div>';
+   (st.s4.ok?MERK+'<p class="muted">Schreibe den Merksatz gleich in dein Heft. Wir besprechen ihn gemeinsam.</p>':'')+refl+(st.s4.ok?saveCTA(true):'')+'<div class="row">'+nextBtn(3)+'</div>';
   GAPS.forEach(function(g,i){var el=$('g'+i),v=st.s4.gaps[i];if(st.s4.ok){el.value=String(g.a);el.className='sel ok';}else if(v!=null&&v!=='')el.value=v;
     el.addEventListener('change',function(){st.s4.gaps[i]=this.value;this.className='sel';save();});});
   $('c4').addEventListener('click',function(){if(st.s4.ok)return;var wrong=0,empty=0;GAPS.forEach(function(g,i){var s=$('g'+i);if(s.value===''){empty++;return;}var ok=+s.value===g.a;s.className='sel '+(ok?'ok':'bad');if(!ok)wrong++;});
@@ -550,9 +539,8 @@ function r4(){
     tryInc('s4gaps',!wrong,GAPS.map(function(g,i){var v=$('g'+i).value;return v!==''&&+v!==g.a?i+':'+v:null;}).filter(Boolean).join(','));
     if(wrong){fb.className='fb bad';fb.textContent=wrong+' Lücke'+(wrong>1?'n stimmen':' stimmt')+' noch nicht. Schau in deine Ergebnisse aus Station 1 bis 3!';
       showHelp(fb,'s4gaps',function(){GAPS.forEach(function(g,i){st.s4.gaps[i]=String(g.a);});save();r4();helpMsg('fb4','Die Lösung ist eingetragen. Lies sie dir durch und tippe auf „Prüfen“.');});return;}
-    st.s4.ok=true;save();r4();});
-  if(st.s4.ok){$('refl').addEventListener('input',function(){st.s4.refl=this.value;save();});
-    bindMC('tim',TIM.a,'s4tim',TIM.ok,TIM.bad,function(){st.s4.timOk=true;finish(3);save();r4();showFb('tim',true,TIM.ok);},function(j){st.s4.tim=j;});if(st.s4.timOk)showFb('tim',true,TIM.ok);}
+    st.s4.ok=true;finish(3);save();r4();});
+  if(st.s4.ok){$('refl').addEventListener('input',function(){st.s4.refl=this.value;save();});}
   bindCTA();bindNext();
 }
 
@@ -576,7 +564,7 @@ function r5(){
 var TL=[['q1a','Station 1 · UV unsichtbar?'],['q1b','Station 1 · UV-C'],['q1c','Station 1 · Tageszeit'],['q1d','Station 1 · Schleierwolken'],['q1e','Station 1 · Ort'],
   ['s2sort','Station 2 · Was schützt gut?'],['q2good','Station 2 · Gute Sonnenbrille'],['q2dark','Station 2 · Dunkle Brille ohne UV'],['q2lsf','Station 2 · Lichtschutzfaktor'],
   ['s3why','Station 3 · Warum Laser gefährlich'],['s3cls','Station 3 · Laser-Check'],['s3act','Station 3 · Laser im Auge'],['s3plane','Station 3 · Flugzeuge blenden'],
-  ['s4gaps','Station 4 · Merksatz-Lückentext'],['s4tim','Station 4 · Tims Sonnenbrille'],['s5a','Profi · Skifahren'],['s5b','Profi · Solarium']];
+  ['s4gaps','Station 4 · Merksatz-Lückentext'],['s5a','Profi · Skifahren'],['s5b','Profi · Solarium']];
 function resText(){
   var r=st.res||{},d=new Date(),L=[];
   function a(q,v){return v==null?'(keine Antwort)':q.o[v]+(v===q.a?'  ✓':'  ✗');}
@@ -591,7 +579,7 @@ function resText(){
   CLS.forEach(function(q){L.push('  '+q.q+' → '+a(q,st.s3.cls[q.id]));});L.push('  Laser im Auge: '+a(QACT,st.s3.act));L.push('  Flugzeuge blenden: '+a(QPLANE,st.s3.plane));
   L.push('');L.push('STATION 4 · Merksatz');
   if(st.s4.ok){var tmp=document.createElement('div');tmp.innerHTML=MERK;L.push('  '+tmp.textContent.replace('Merksatz: Wann wird Licht gefährlich?','Wann wird Licht gefährlich? '));}else L.push('  (Lückentext noch nicht gelöst)');
-  L.push('  Begründung zur Vermutung: '+((st.s4.refl||'').trim()||'(leer)'));L.push('  Tims Sonnenbrille: '+a(TIM,st.s4.tim));
+  L.push('  Begründung zur Vermutung: '+((st.s4.refl||'').trim()||'(leer)'));
   L.push('');L.push('VERSUCHE (wie oft geprüft bzw. eine Antwort gewählt wurde, bis es richtig war)');
   var tot=0,first=0;
   TL.forEach(function(x){var t=st.tries[x[0]];if(!t){if(x[0].charAt(1)!=='5')L.push('  '+x[1]+': nicht bearbeitet');return;}if(x[0].charAt(1)!=='5'){tot++;if(t.first)first++;}
@@ -623,19 +611,6 @@ function resultsHTML(){var r=st.res||{};
    '<div class="row"><button class="btn sec" type="button" id="saveBack">Zurück zur Aufgabe</button></div>';}
 function saveCTA(end){return '<div class="merk stack" style="border-color:var(--accent)"><h3 style="color:var(--ink)">Ergebnisse speichern</h3><p class="muted">'+(end?'Geschafft! Speichert jetzt eure Ergebnisse und ladet sie bei IServ hoch.':'Speichert eure Ergebnisse und ladet sie bei IServ hoch.')+'</p><div class="row"><button class="btn pri" type="button" id="ctaSave">Ergebnisse speichern</button></div></div>';}
 function bindCTA(){var b=$('ctaSave');if(b)b.addEventListener('click',openSave);}
-/* ---------- Start: Name und Klasse ---------- */
-function startDialog(){var r=st.res||{};if(r.name&&r.klasse)return;
-  var ov=document.createElement('div');ov.className='abg-ov';
-  ov.innerHTML='<div class="abg-box" role="dialog" aria-modal="true" aria-labelledby="stH"><p class="eyebrow">Wann wird Licht gefährlich?</p><h2 id="stH">Willkommen im Lichtschutz-Labor!</h2>'+
-    '<p>Heute findest du heraus, wann UV-Strahlung und Laserlicht gefährlich werden und wie du dich schützt.</p>'+
-    '<p class="muted">Arbeitet ihr zu zweit? Dann tragt beide Namen ein.</p>'+
-    '<div class="abg-row"><label for="stName">Name(n)</label><input class="abg-in" id="stName" autocomplete="off" style="width:14em" value="'+esc(r.name)+'" placeholder="Vorname N."></div>'+
-    '<div class="abg-row"><label for="stKl">Klasse</label><input class="abg-in" id="stKl" autocomplete="off" style="width:6em" value="'+esc(r.klasse)+'" placeholder="7a"></div>'+
-    '<div class="abg-row"><button class="abg-copy" type="button" id="stGo">Los geht’s</button></div><p class="abg-fb bad" id="stFb"></p></div>';
-  document.body.appendChild(ov);var n=ov.querySelector('#stName'),k=ov.querySelector('#stKl');setTimeout(function(){n.focus();},30);
-  function go(){var nm=n.value.trim(),kl=k.value.trim();if(!nm){ov.querySelector('#stFb').textContent='Bitte trage deinen Namen ein.';n.focus();return;}if(!kl){ov.querySelector('#stFb').textContent='Bitte trage deine Klasse ein.';k.focus();return;}
-    st.res=st.res||{};st.res.name=nm;st.res.klasse=kl;save();ov.remove();}
-  ov.querySelector('#stGo').addEventListener('click',go);[n,k].forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter')go();});});}
 var lastFocus=null;
 function openSave(){lastFocus=document.activeElement;$('saveBody').innerHTML=resultsHTML();$('saveDlg').hidden=false;document.body.style.overflow='hidden';
   bindResults();$('saveClose').addEventListener('click',closeSave);$('saveBack').addEventListener('click',closeSave);
@@ -678,8 +653,8 @@ function remind(){if(!st.remindOff&&st.t0&&Date.now()-st.t0>25*60000)$('saveOpen
 setInterval(remind,30000);
 if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',draw);}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
-load();if(!st.t0){st.t0=Date.now();save();}if(!unlocked(st.station))st.station=0;
-render();remind();startDialog();
+load();if(st.s4.ok)st.done[3]=true;if(!st.t0){st.t0=Date.now();save();}if(!unlocked(st.station))st.station=0;
+render();remind();
 })();
 </script>
 </body>
